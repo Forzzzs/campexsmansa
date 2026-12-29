@@ -36,7 +36,7 @@
     length = box.height/width - 1.79;
     homeX = box.width * (mobile.matches?.5:.535);
     if (!drag) y=length;
-    dpr = Math.min(devicePixelRatio||1,2);
+    dpr = Math.min(devicePixelRatio||1,2,Math.sqrt(2200000/(box.right*box.height)));
     left = opening ? 0 : box.left;
     const cw = opening ? welcome.clientWidth : box.right;
     const ch = opening ? welcome.clientHeight : box.height;
@@ -56,7 +56,7 @@
     if (distance < 2 || by<ay) return;
     const ready = print.complete && print.naturalWidth>0;
     const offset = side<0 ? 0 : .5;
-    const segments = Math.abs(bend)<.15 ? 1 : 24;
+    const segments = Math.abs(bend)<.15 ? 1 : Math.min(24,Math.ceil(Math.sqrt(Math.abs(bend)*5)));
     const sw = print.naturalWidth*.5;
     const shade=ctx.createLinearGradient(0,-breadth/2,0,breadth/2);
     shade.addColorStop(0,'#10091e95');

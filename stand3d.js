@@ -690,9 +690,13 @@
     }
     function resize() {
       if (!box.clientWidth || !box.clientHeight) return;
-      DPR = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2);
       W = Math.max(1, box.clientWidth); H = Math.max(1, box.clientHeight);
-      canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+      // Batasi jumlah piksel pada layar besar dan layar dengan kepadatan tinggi.
+      DPR = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2, Math.sqrt(2800000 / (W * H)));
+      var pixelW = Math.round(W * DPR), pixelH = Math.round(H * DPR);
+      if (canvas.width !== pixelW || canvas.height !== pixelH) {
+        canvas.width = pixelW; canvas.height = pixelH;
+      }
       gl.viewport(0, 0, canvas.width, canvas.height);
       var nd = homeDist(), atHome = Math.abs(goal.dist - HOME.dist) < 0.01 && !activeId;
       HOME.dist = nd; if (atHome) { goal.dist = nd; if (reduce || !lastFrame) cam.dist = nd; }

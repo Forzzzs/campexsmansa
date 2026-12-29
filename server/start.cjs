@@ -171,7 +171,7 @@ createServer(async(req,res)=>{
       res.writeHead(308,{Location:page.replace(pattern,target)+u.search});return res.end();
     }
     for(const [pattern,target] of rules)if(pattern.test(page)){page=target;break}
-    if(!/^\/(assets\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(page))fail(404,'Tidak ditemukan.');
+    if(!/^\/(assets\/(panitia\/)?)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(page))fail(404,'Tidak ditemukan.');
     const type=types[path.extname(page)],file=path.join(web,page);
     if(!type||!fs.existsSync(file))fail(404,'Tidak ditemukan.');
     res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});

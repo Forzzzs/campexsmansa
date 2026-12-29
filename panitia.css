@@ -39,7 +39,7 @@
   position:absolute;inset:0;border-radius:var(--radius);
 }
 :is(#committee,#crewDialog) :is(.layer,.crew-face,.profile) {
-  background:#fff var(--art) center / 100% 100% no-repeat;
+  background:#fff var(--art) no-repeat;
   box-shadow:0 0 0 1px #4f46792b,0 4px 8px #30225625,0 13px 26px #52357114;
 }
 :is(#committee,#crewDialog) .layer {transform:translate(1.7%,-1.5%) rotate(6deg)}
@@ -90,24 +90,24 @@ body:has(#crewDialog[open]) {overflow:hidden}
 #crewDialog .flip {transform-style:preserve-3d;transform:perspective(950px) rotateY(180deg)}
 #crewDialog .flip>* {-webkit-backface-visibility:hidden;backface-visibility:hidden}
 #crewDialog .profile {transform:rotateY(180deg);transition:box-shadow .2s}
-#crewDialog .portrait {
-  position:absolute;left:14.1%;width:73.6%;top:19.5%;height:36.5%;
-  display:grid;place-items:center;background:linear-gradient(145deg,#f0f6ff,color-mix(in srgb,var(--color) 32%,white));
-  color:#5442ac;font-weight:900;font-size:36cqw;line-height:1;overflow:hidden;
+#crewDialog .crew-heading{text-align:center;max-width:100%;width:100%}
+#crewDialog .crew-heading h2{margin:auto}
+#crewDialog .leader-name{color:var(--text-2);font-size:clamp(.8rem,1.6dvh,1rem);margin:6px auto 0;font-weight:700}
+#crewDialog .member{cursor:zoom-in}
+#crewDialog .member:hover .profile{box-shadow:0 0 0 3px #a992ed}
+#crewCard{
+  margin:auto;padding:0;background:none;border:0;border-radius:12px;
+  max-width:92vw;max-height:92dvh;overflow:visible;
 }
-#crewDialog .portrait img {width:100%;height:100%;object-fit:cover;object-position:center 22%;position:absolute}
-:is(#crewDialog,#committee) .printed-name {
-  position:absolute;top:56.8%;height:7%;left:14%;width:74%;background:black;color:white;
-  font-size:4.55cqw;line-height:1.1;padding:0 2.5cqw;display:flex;align-items:center;
-  text-transform:uppercase;text-align:left;overflow:hidden;overflow-wrap:anywhere;
-}
+#crewCard::backdrop{background:#1d1636b8}
+#crewCard button{display:block;border:none;background:#fff var(--art) no-repeat;cursor:zoom-out;border-radius:inherit}
+#crewCard button:focus-visible{outline:3px solid white;outline-offset:4px}
+#crewCard img{display:block;width:min(88vw,56dvh,480px);height:auto;border-radius:inherit}
 #crewDialog .role {position:absolute;top:21.5%;left:17%;display:flex;align-items:center;gap:1.6cqw;border-radius:2cqw;padding:1.4cqw 2.6cqw;background:var(--action);color:white;font-size:6.4cqw;font-weight:800;line-height:1}
 #crewDialog .role svg {width:1.15em;height:1.15em}
 #crewDialog .crew-note {text-align:center;display:grid;gap:5px;justify-items:center;color:var(--text-2)}
-#crewDialog .crew-note b {color:var(--green)}
-#crewDialog .crew-note small {font-size:.84rem}
 
-/* Sisakan ruang untuk judul, kartu KO dan catatan saat jumlah baris berubah. */
+/* Ukuran kartu menyesuaikan jumlah anggota dan ruang layar. */
 #crewDialog .stage {
   --columns:4;--rows:1;--edge:22px;--gap:clamp(12px,2.9dvh,32px);
   --leader:clamp(132px,min(22dvh,40vw),240px);
@@ -119,8 +119,9 @@ body:has(#crewDialog[open]) {overflow:hidden}
   --gap:clamp(9px,1.85dvh,21px);--edge:clamp(13px,2.1dvh,22px);
 }
 #crewDialog .stage.many {--columns:8;--limit:172px;--gap:clamp(8px,1.6dvh,20px)}
+#crewDialog .stage.large {--columns:9}
 #crewDialog .row {
-  --height:calc(100dvh - 2 * var(--edge) - var(--heading) - 52px - (2 + var(--rows)) * var(--gap));
+  --height:calc(100dvh - 2 * var(--edge) - var(--heading) - 64px - (2 + var(--rows)) * var(--gap));
   --by-height:calc((var(--height) * .643 - var(--leader)) / var(--rows));
   --by-width:calc((93vw + var(--gap)) / var(--columns) - var(--gap));
   --card:max(60px,min(var(--by-height),var(--by-width),var(--limit)));
@@ -131,21 +132,24 @@ body:has(#crewDialog[open]) {overflow:hidden}
 #crewDialog .member {width:var(--card)}
 @media (min-width:761px) and (max-width:1020px) and (min-height:860px) {
   #crewDialog .stage.many {--columns:5;--rows:3;--leader:min(16dvh,21vw)}
+  #crewDialog .stage.large {--columns:6}
 }
 @media (max-width:760px) and (orientation:portrait) {
   #crewDialog .stage {
     --columns:3;--edge:17px;--heading:clamp(50px,15.9vw,84px);
     --gap:clamp(8px,2vw,16px);--leader:clamp(120px,min(46vw,23dvh),204px);
   }
-  #crewDialog h2 {font-size:clamp(1.4rem,7.1vw,2.35rem);max-width:calc(100% - 122px);text-wrap:balance}
-  #crewDialog .stage.four {--columns:2;--rows:2;--leader:min(19dvh,40vw)}
+  #crewDialog h2 {display:grid;place-items:center;min-height:44px;font-size:clamp(1.4rem,7.1vw,2.35rem);max-width:calc(100% - 122px);text-wrap:balance}
   #crewDialog .stage.medium, #crewDialog .stage.many {
     --columns:4;--leader:clamp(110px,min(43vw,21dvh),180px);
     --gap:clamp(6px,2vw,13px);--edge:16px;
   }
   #crewDialog .stage.many {--rows:4;--leader:clamp(94px,14.5dvh,162px)}
+  #crewDialog .stage.large {--rows:5}
   #crewDialog .crew-note {gap:2px;font-size:.92rem}
+  #crewDialog .large .member:nth-child(3n+9),
   #crewDialog .many .row:has(> :nth-child(13):last-child) .member:nth-child(3n+5) {margin-inline-start:calc((var(--card) + var(--gap)) / 2)}
+  #crewDialog .large .member:nth-child(3n+11),
   #crewDialog .many .row:has(> :nth-child(13):last-child) .member:nth-child(3n+7) {margin-inline-end:calc((var(--card) + var(--gap)) / 2)}
 }
 
@@ -156,7 +160,7 @@ body:has(#crewDialog[open]) {overflow:hidden}
     --leader:min(31dvh,19vw);--gap:8px;--edge:14px;--heading:34px;
   }
   #crewDialog .stage:is(.medium,.many) {--leader:min(30dvh,17vw);--gap:6px;--edge:12px}
-  #crewDialog h2, #crewDialog .crew-note {grid-column:1/-1}
+  #crewDialog .crew-heading, #crewDialog .crew-note {grid-column:1/-1}
   #crewDialog .row {
     --by-width:calc((93vw - var(--leader)) / var(--columns) - var(--gap));
     --by-height:calc(var(--height) * .641 / var(--rows));

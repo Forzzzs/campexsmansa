@@ -429,8 +429,8 @@
     if (pageAnimation) pageAnimation.cancel();
     var page=$('#'+id);
     pageAnimation=page.animate([
-      {opacity:.14,transform:'translate3d('+(direction*6)+'vw,0,0)',clipPath:'inset(0 0 0 0 round 52px)'},
-      {opacity:1,transform:'translate3d(0,0,0)',clipPath:'inset(0 0 0 0 round 0px)'}
+      {opacity:.14,transform:'translate3d('+(direction*6)+'vw,0,0)'},
+      {opacity:1,transform:'translate3d(0,0,0)'}
     ],{duration:480,easing:'cubic-bezier(.2,.82,.25,1)'});
     $$('.tile,.info-item,#committee .deck',page).slice(0,12).forEach(function(item,i){
       item.animate([{opacity:0,translate:'0 28px'},{opacity:1,translate:'0 0'}],
@@ -453,7 +453,7 @@
     var label = esc(s.label + ' ' + s.handle);
     var icon = s.label.toLowerCase();
     var content = ['instagram', 'tiktok'].includes(icon)
-      ? '<svg width="28" height="28" aria-hidden="true"><use href="#i-' + icon + '"/></svg>'
+      ? '<svg width="28" height="28" aria-hidden="true"><use href="#i-' + icon + '"/></svg><span>' + esc(s.handle) + '</span>'
       : esc(s.label);
     return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '" title="' + label + '">' + content + '</a>';
   }).join('');
@@ -479,12 +479,21 @@
     };
     document.head.appendChild(script);
   }
+  // Gambar Beranda tidak diperlukan saat membuka tautan ke halaman lain.
+  function loadHomeArt() {
+    $$('[data-page="hero"] [data-src]').forEach(function (image) {
+      image.setAttribute(image instanceof SVGElement ? 'href' : 'src', image.dataset.src);
+      image.removeAttribute('data-src');
+    });
+  }
   function showPage(id) {
     var previous=S.route;
     var change=!initialPage && previous!==id;
     initialPage=false;
+    if (id !== 'panitia' && $('#crewCard').open) $('#crewCard').close();
     if (id !== 'panitia' && $('#crewDialog').open) $('#crewDialog').close();
     S.route = id;
+    if (id === 'hero') loadHomeArt();
     if (id === 'dream' && !$('#dream-script') && !$('#dreamWall').shadowRoot) loadDream();
     pages.forEach(function (section) { section.hidden = section.dataset.page !== id; });
     navAnchors.forEach(function (link) {

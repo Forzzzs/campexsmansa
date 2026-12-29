@@ -21,8 +21,7 @@ def single(source):
             dream=(src/'dream.js').read_text().replace('<link rel="stylesheet" href="dream.css">', '<style>'+(src/'dream.css').read_text()+'</style>')
             js='window.loadBundledDream = function () {\n'+dream+'\n};\n'+js
         html=html.replace('<script defer src="'+file+'"></script>','<script>\n'+js+'\n</script>')
-    for path in (src/'assets').iterdir():
-        if 'assets/'+path.name in html:html=html.replace('assets/'+path.name,data(path))
+    html=re.sub(r'assets/[A-Za-z0-9_./-]+',lambda m:data(src/m.group()),html)
     assert not 'assets/' in html
     return html
 if __name__=='__main__':

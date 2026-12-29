@@ -6,10 +6,8 @@
 <title>CAMPEX ’27 · Campus Expo</title>
 <meta name="description" content="Campus Expo ’27. Kenali jurusan kuliah, temui alumni, dan jelajahi 12 stand dalam denah 3D.">
 <meta name="theme-color" content="#ffffff">
-<link rel="icon" href="assets/icon.svg">
+<link rel="icon" href="assets/favicon.png">
 <link rel="preload" as="font" href="assets/DM-Sans900.woff" type="font/woff" crossorigin>
-<link rel="preload" as="image" href="assets/panitia-WD.png">
-<link rel="preload" as="image" href="assets/strap.webp">
 <script>
   var homePath = location.pathname === '/' || /\.html$/i.test(location.pathname);
   if (homePath && (!location.hash || location.hash === '#hero') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -52,7 +50,7 @@
 
 <!-- NAVIGASI ATAS -->
 <header class="nav" id="nav"><div class="nav-in">
-  <a class="wordmark" href="/" data-route="hero" aria-label="CAMPEX 27, Beranda"><img class="deer" width="26" height="42" src="assets/icon.svg" alt=""><span>CAMPEX<span class="brand-year">’27</span></span></a>
+  <a class="wordmark" href="/" data-route="hero" aria-label="CAMPEX 27, Beranda"><img class="deer" width="26" height="42" src="assets/mark.webp" alt=""><span>CAMPEX<span class="brand-year">’27</span></span></a>
   <button class="nav-burger" id="navBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
   <nav class="nav-links" id="navLinks" aria-label="Menu utama">
     <span id="navPill" aria-hidden="true"></span>
@@ -70,8 +68,8 @@
 <section class="splash" id="hero" data-page="hero">
   <div class="sky" aria-hidden="true"></div>
   <div class="landscape" aria-hidden="true">
-    <img class="valley" src="assets/valley.svg" alt="" draggable="false"><img class="grove" src="assets/grove.svg" alt="" draggable="false"><img class="meadow" src="assets/meadow.svg" alt="" draggable="false">
-    <img class="stag" src="assets/stag.svg" alt="" draggable="false"><img class="fawn" src="assets/fawn.svg" alt="" draggable="false"><i class="butterfly"></i>
+    <img class="valley" data-src="assets/valley.svg" alt="" draggable="false"><img class="grove" data-src="assets/grove.svg" alt="" draggable="false"><img class="meadow" data-src="assets/meadow.svg" alt="" draggable="false">
+    <img class="stag" data-src="assets/stag.svg" alt="" draggable="false"><img class="fawn" data-src="assets/fawn.svg" alt="" draggable="false"><i class="butterfly"></i>
   </div>
   <div class="splash-in wrap">
     <div class="intro">
@@ -84,7 +82,7 @@
     <figure class="key-art">
     
       <div class="hang" id="idHang">
-        <img hidden id="strapPrint" width="2526" height="124" src="assets/strap.webp" alt="">
+        <img hidden id="strapPrint" width="1740" height="85" data-src="assets/ribbon.webp" alt="">
         <canvas class="ribbon" aria-hidden="true"></canvas>
         <div class="arm" id="idArm">
           <div class="hardware" aria-hidden="true"><span class="clasp"></span><span class="chain"></span></div>
@@ -107,7 +105,7 @@
                     <pattern id="halftone" width="10.6" height="10.6" patternUnits="userSpaceOnUse">
                       <circle cx="5" cy="5" r="2.5" fill="#062247" opacity=".095"/>
                     </pattern>
-                    <image id="cardPrint" href="assets/panitia-WD.png" width="661" height="1027"/>
+                    <image id="cardPrint" data-src="assets/pass-print.webp" width="661" height="1027"/>
                     <clipPath id="crest"><path d="M122 68l7-11h79l9 11-11 14v52q-36 30-73 0V82Z"/></clipPath>
                     <clipPath id="deerMark"><rect x="200" y="206" width="260" height="370"/></clipPath>
                   </defs>
@@ -134,7 +132,7 @@
                   </g>
                 </svg>
               </span>
-              <span class="face reverse"><span class="cap"><img class="deer" width="26" height="42" src="assets/icon.svg" alt=""> CAMPEX ’27 <b>NO. 0027</b></span><span class="connect">INSTAGRAM</span><img class="qr" width="220" height="220" src="assets/instagram.svg" alt=""><b>@campexsmansa</b></span>
+              <span class="face reverse"><span class="cap"><img class="deer" width="26" height="42" src="assets/mark.webp" alt=""> CAMPEX ’27 <b>NO. 0027</b></span><span class="connect">INSTAGRAM</span><img class="qr" width="220" height="220" src="assets/instagram.svg" alt=""><b>@campexsmansa</b></span>
             </span>
             <button type="button" id="idCard" aria-label="Kartu Exhibitor CAMPEX ’27. Balik untuk melihat QR Instagram @campexsmansa" aria-pressed="false" aria-describedby="passHelp"></button>
           </div>
@@ -146,7 +144,7 @@
 </section>
 <div class="marquee" data-page="hero">
   <div class="marquee-window" role="group" aria-label="Nama acara dan sekolah">
-    <div class="marquee-line"><div class="marquee-pair"><span>Campus Expo</span><img class="mark" src="assets/icon.svg" alt="" draggable="false"><span>SMA Negeri 1 Gresik</span><img class="mark" src="assets/icon.svg" alt="" draggable="false"></div></div>
+    <div class="marquee-line"><div class="marquee-pair"><span>Campus Expo</span><img class="mark" src="assets/mark.webp" alt="" draggable="false"><span>SMA Negeri 1 Gresik</span><img class="mark" src="assets/mark.webp" alt="" draggable="false"></div></div>
   </div>
 </div>
 <section id="kampus" class="sec" data-page="hero" aria-labelledby="campusTitle">
@@ -185,7 +183,7 @@
     <div class="sec-head rv"><h2>Kuis <span>jurusan</span></h2></div>
     <div class="quiz rv" id="quiz"></div>
   </div>
-  <div class="quiz-land" aria-hidden="true"><img class="valley" src="assets/valley.svg" alt="" draggable="false"><img class="meadow" src="assets/meadow.svg" alt="" draggable="false"><img class="fawn" src="assets/fawn.svg" alt="" draggable="false"></div>
+  <div class="quiz-land" aria-hidden="true"><img class="valley" data-src="assets/valley.svg" alt="" draggable="false"><img class="meadow" data-src="assets/meadow.svg" alt="" draggable="false"><img class="fawn" data-src="assets/fawn.svg" alt="" draggable="false"></div>
 </section>
  
 <section class="sec" id="campus-hunt" data-page="hero" aria-labelledby="huntTitle">
@@ -309,24 +307,27 @@
   <ul id="campusList" tabindex="0" aria-label="Hasil pencarian kampus"></ul>
 </dialog>
 
-<dialog id="crewDialog" aria-describedby="sampleNote" aria-labelledby="division">
+<dialog id="crewDialog" aria-describedby="leaderName" aria-labelledby="division">
 <div class="shade"></div>
 <button class="close" aria-label="Tutup divisi" autofocus><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
 <div class="stage">
-<h2 id="division" lang="en"></h2>
-<button class="lead" aria-label="Tutup divisi lewat kartu KO"></button>
-<div class="row" role="list" aria-label="Anggota divisi"></div>
+<div class="crew-heading"><h2 id="division" lang="en"></h2><p class="leader-name" id="leaderName"></p></div>
+<button class="lead" aria-label="Tutup divisi"></button>
+<div class="row" role="group" aria-label="Anggota divisi"></div>
 <div class="crew-note">
-<p>Pilih kartu <b>KO</b> untuk menutup.</p>
-<small id="sampleNote">Nama pada kartu masih contoh.</small>
+<p>Ketuk kartu anggota untuk memperbesar.</p>
 </div></div>
 </dialog>
  
+<dialog id="crewCard" aria-label="Kartu anggota">
+  <button type="button" aria-label="Tutup kartu" autofocus><img width="661" height="1027" alt=""></button>
+</dialog>
+
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-main">
       <a class="wordmark" href="/" data-route="hero" aria-label="Campus Expo 2027, Beranda">
-        <img class="deer" width="26" height="42" src="assets/icon.svg" alt="">
+        <img class="deer" width="26" height="42" src="assets/mark.webp" alt="">
         <span>CAMPEX<span class="brand-year">’27</span></span>
       </a>
       <p lang="en">Blend Your Passion, Find Your Campus</p>
@@ -338,10 +339,7 @@
     </div>
     <div class="foot-social" role="group" aria-label="Media sosial CAMPEX">
       <img class="foot-qr" src="assets/instagram.svg" width="111" height="111" alt="Kode QR Instagram CAMPEX" loading="lazy">
-      <div>
-        <b>@campexsmansa</b>
-        <div class="foot-links" id="footLinks"></div>
-      </div>
+      <div class="foot-links" id="footLinks"></div>
     </div>
   </div>
 </footer>

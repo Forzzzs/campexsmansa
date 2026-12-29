@@ -28,7 +28,7 @@ window.EXPO = (function () {
     // Link media sosial di bagian bawah (kosongkan url untuk menyembunyikan)
     socials: [
       { label: 'Instagram', handle: '@campexsmansa', url: 'https://www.instagram.com/campexsmansa/' },
-      { label: 'TikTok', handle: '@campexsmansa', url: 'https://www.tiktok.com/@campexsmansa' }
+      { label: 'TikTok', handle: '@promethea.61', url: 'https://www.tiktok.com/@promethea.61' }
     ]
   };
  
@@ -96,28 +96,145 @@ window.EXPO = (function () {
   ];
  
   // ---------- 5. Kepanitiaan ----------
-  // Nama contoh sudah tercetak di desain. Isi head dan members dengan nama atau { name, photo }.
-  // count termasuk satu koordinator. Urutan divisi mengikuti tumpukan kartu.
+  // Setiap divisi memakai satu kartu ketua dan satu kartu per anggota.
   var COMMITTEE = {
+    covers: 'assets/panitia/covers.webp',
     divisions: [
-      { code: 'DO', name: 'Daily Organization', count: 4, color: '#fff1d3', art: 'assets/panitia-DO.png',
-        printed: 'ACHMAD DANENDRA P.', desc: '', head: '', members: [] },
-      { code: 'PR', name: 'Public Relation', count: 16, color: '#ff8473', art: 'assets/panitia-PR.png',
-        printed: 'LYDIA ZAHRAH FIRDAUSY', desc: 'Menjalin komunikasi dengan pihak sekolah, alumni, dan peserta.', head: '', members: [] },
-      { code: 'SNL', name: 'Security and Logistic', count: 14, color: '#ffb859', art: 'assets/panitia-SNL.png',
-        printed: 'RADITYA RAEZA ARHAM', desc: 'Mengatur perlengkapan, penataan lokasi, dan keamanan acara.', head: '', members: [] },
-      { code: 'EV', name: 'Event', count: 8, color: '#cdff4d', art: 'assets/panitia-EV.png',
-        printed: 'ABEL TSAABITA E.', desc: 'Menyusun rangkaian kegiatan dan mengatur jalannya acara.', head: '', members: [] },
-      { code: 'MNP', name: 'Media and Publication', count: 8, color: '#ffa4e5', art: 'assets/panitia-MNP.png',
-        printed: 'PUTRI RAIHANAH M.A.', desc: 'Menyiapkan publikasi, konten media sosial, dan dokumentasi.', head: '', members: [] },
-      { code: 'DM', name: 'Data Management', count: 5, color: '#84e9dc', art: 'assets/panitia-DM.png',
-        printed: 'SHAHWA NAMIRA BISRI', desc: 'Mengelola data peserta dan kebutuhan informasi acara.', head: '', members: [] },
-      { code: 'WD', name: 'Web Development', count: 4, color: '#bea5ff', art: 'assets/panitia-WD.png',
-        printed: 'ABDUL HARIST S.P', desc: 'Mengembangkan dan mengelola website CAMPEX.', head: '', members: [] },
-      { code: 'FR', name: 'Fundraising', count: 4, color: '#ff7ead', art: 'assets/panitia-FR.png',
-        printed: 'GHAILAN ABISALI YAMIN', desc: 'Menggalang dana dan menjalin kerja sama pendanaan.', head: '', members: [] },
-      { code: 'CS', name: 'Consumption', count: 4, color: '#96f7d8', art: 'assets/panitia-CS.png',
-        printed: 'SYIFA AUFA CAMILAH', desc: 'Menyiapkan makanan dan minuman untuk kebutuhan acara.', head: '', members: [] }
+      {
+        preview: 'assets/panitia/do-preview.webp',
+        code: 'DO', name: 'Daily Organization', desc: '',
+        role: 'Project Officer',
+        head: { name: "ACHMAD DANENDRA P.", art: "assets/panitia/do-01.webp" },
+        members: [
+          { name: "NASYIFAH KHAIRISMA E.", art: "assets/panitia/do-02.webp" },
+          { name: "JIHAN FITRIANI ANNISA'", art: "assets/panitia/do-03.webp" },
+          { name: "M. KEVIN ALFARIZQI", art: "assets/panitia/do-04.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/pr-preview.webp',
+        code: 'PR', name: 'Public Relation', desc: 'Menjalin komunikasi dengan pihak sekolah, alumni, dan peserta.',
+        role: 'Koordinator',
+        head: { name: "LYDIA ZAHRAH FIRDAUSY", art: "assets/panitia/pr-01.webp" },
+        members: [
+          { name: "NERYSHIFRA ALLEA ZAFIRAH", art: "assets/panitia/pr-02.webp" },
+          { name: "SHANIA SEPTIANA R.", art: "assets/panitia/pr-03.webp" },
+          { name: "REINA SABIYA A.P", art: "assets/panitia/pr-04.webp" },
+          { name: "ZAHARA KAMILA T.D", art: "assets/panitia/pr-05.webp" },
+          { name: "TAFANA NAURA SALSABILA", art: "assets/panitia/pr-06.webp" },
+          { name: "SITI AISYAH MAR'ATUL U.", art: "assets/panitia/pr-07.webp" },
+          { name: "CLARIZA NAILA MAISYAH", art: "assets/panitia/pr-08.webp" },
+          { name: "FALICHAH PUTRI NURIYAH", art: "assets/panitia/pr-09.webp" },
+          { name: "ADINDA ARINI OKTAVIANA", art: "assets/panitia/pr-10.webp" },
+          { name: "M. FARIS DARMAWAN", art: "assets/panitia/pr-11.webp" },
+          { name: "ALMIRA RANIAH P.C", art: "assets/panitia/pr-12.webp" },
+          { name: "ALISHIA NOFARIKHA A.A", art: "assets/panitia/pr-13.webp" },
+          { name: "IRENE APRILIA D.W", art: "assets/panitia/pr-14.webp" },
+          { name: "MAULIDYAH ZAHIRA K.", art: "assets/panitia/pr-15.webp" },
+          { name: "DEVINA DINANTI D.K", art: "assets/panitia/pr-16.webp" },
+          { name: "ATHALARASYA SULTHAN I.", art: "assets/panitia/pr-17.webp" },
+          { name: "FAREL MAHAPUTRA S.S.", art: "assets/panitia/pr-18.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/snl-preview.webp',
+        code: 'SNL', name: 'Security and Logistic', desc: 'Mengatur perlengkapan, penataan lokasi, dan keamanan acara.',
+        role: 'Koordinator',
+        head: { name: "RADITYA RAEZA ARHAM", art: "assets/panitia/snl-01.webp" },
+        members: [
+          { name: "RAISYAH ISYABILLAH R.", art: "assets/panitia/snl-02.webp" },
+          { name: "AURELIA NUR GESTIAN", art: "assets/panitia/snl-03.webp" },
+          { name: "SAMUEL CHRISTEVAN A.", art: "assets/panitia/snl-04.webp" },
+          { name: "ARDIKA WIRA S.I", art: "assets/panitia/snl-05.webp" },
+          { name: "M. FIRZA ALIZAR R.", art: "assets/panitia/snl-06.webp" },
+          { name: "M. MIRZA SHALAHUDIN K.A.P", art: "assets/panitia/snl-07.webp" },
+          { name: "SATRIO WIDYO PUTRO", art: "assets/panitia/snl-08.webp" },
+          { name: "AHMAD YASSER FARUQI", art: "assets/panitia/snl-09.webp" },
+          { name: "M. SUN GOLDY O.", art: "assets/panitia/snl-10.webp" },
+          { name: "RAISYA TSABITA N.A", art: "assets/panitia/snl-11.webp" },
+          { name: "M. DZAKI RASYAADAH", art: "assets/panitia/snl-12.webp" },
+          { name: "M. RAFIF ILMANY", art: "assets/panitia/snl-13.webp" },
+          { name: "MUHAMMAD RIZAL A.", art: "assets/panitia/snl-14.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/ev-preview.webp',
+        code: 'EV', name: 'Event', desc: 'Menyusun rangkaian kegiatan dan mengatur jalannya acara.',
+        role: 'Koordinator',
+        head: { name: "ABEL TSAABITA E.", art: "assets/panitia/ev-01.webp" },
+        members: [
+          { name: "NAURAH RAYYAANI", art: "assets/panitia/ev-02.webp" },
+          { name: "AULIA RAHMA AZZUHRA", art: "assets/panitia/ev-03.webp" },
+          { name: "RAFAEL ARTETA ADITYA", art: "assets/panitia/ev-04.webp" },
+          { name: "NADINE ALYA SAVITRI", art: "assets/panitia/ev-05.webp" },
+          { name: "RHEINATA ELVIERA F.T", art: "assets/panitia/ev-06.webp" },
+          { name: "YUSUF SEITO IMANSYAH", art: "assets/panitia/ev-07.webp" },
+          { name: "M. RADITYA FATAHILLAH", art: "assets/panitia/ev-08.webp" },
+          { name: "SYAFIRA NA'IMATUL L.", art: "assets/panitia/ev-09.webp" },
+          { name: "M. RAFLY HIDAYAT", art: "assets/panitia/ev-10.webp" },
+          { name: "M. RASYID AWALUDIN A.H", art: "assets/panitia/ev-11.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/mnp-preview.webp',
+        code: 'MNP', name: 'Media and Publication', desc: 'Menyiapkan publikasi, konten media sosial, dan dokumentasi.',
+        role: 'Koordinator',
+        head: { name: "PUTRI RAIHANAH M.A.", art: "assets/panitia/mnp-01.webp" },
+        members: [
+          { name: "NADIA KHAIRUNNISA", art: "assets/panitia/mnp-02.webp" },
+          { name: "HAIDAR MUHAMMAD I.F", art: "assets/panitia/mnp-03.webp" },
+          { name: "M. IBNU BANU", art: "assets/panitia/mnp-04.webp" },
+          { name: "RAFARREL HILMAN NUR R.", art: "assets/panitia/mnp-05.webp" },
+          { name: "PANJI SHOFWAN ABROOR", art: "assets/panitia/mnp-06.webp" },
+          { name: "SEKAR AZZURA R.P.", art: "assets/panitia/mnp-07.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/dm-preview.webp',
+        code: 'DM', name: 'Data Management', desc: 'Mengelola data peserta dan kebutuhan informasi acara.',
+        role: 'Koordinator',
+        head: { name: "SHAHWA NAMIRA BISRI", art: "assets/panitia/dm-01.webp" },
+        members: [
+          { name: "MAHIRA AYU PRATISTA", art: "assets/panitia/dm-02.webp" },
+          { name: "NAJWA AMIRA ADILAH", art: "assets/panitia/dm-03.webp" },
+          { name: "ALYA MUFIDAH", art: "assets/panitia/dm-04.webp" },
+          { name: "RAJWAH FAUZAH", art: "assets/panitia/dm-05.webp" },
+          { name: "NAURAH RAYYA DAANIYAH", art: "assets/panitia/dm-06.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/wd-preview.webp',
+        code: 'WD', name: 'Web Development', desc: 'Mengembangkan dan mengelola website CAMPEX.',
+        role: 'Koordinator',
+        head: { name: "ABDUL HARIST S.P", art: "assets/panitia/wd-01.webp" },
+        members: [
+          { name: "FIRDAUS YAFI AFANDI", art: "assets/panitia/wd-02.webp" },
+          { name: "SUTAN ZAKIY PASHA", art: "assets/panitia/wd-03.webp" },
+          { name: "M. EL ZAAFARANI DAANEESH", art: "assets/panitia/wd-04.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/fr-preview.webp',
+        code: 'FR', name: 'Fundraising', desc: 'Menggalang dana dan menjalin kerja sama pendanaan.',
+        role: 'Koordinator',
+        head: { name: "GHAILAN ABISALI YAMIN", art: "assets/panitia/fr-01.webp" },
+        members: [
+          { name: "KHEISCA DEVI FEBRISKA", art: "assets/panitia/fr-02.webp" },
+          { name: "NABILA MAULIDA AZZAHRAH", art: "assets/panitia/fr-03.webp" },
+          { name: "MIFTAHUL AFLAH R.", art: "assets/panitia/fr-04.webp" }
+        ]
+      },
+      {
+        preview: 'assets/panitia/cs-preview.webp',
+        code: 'CS', name: 'Consumption', desc: 'Menyiapkan makanan dan minuman untuk kebutuhan acara.',
+        role: 'Koordinator',
+        head: { name: "SYIFA AUFA CAMILAH", art: "assets/panitia/cs-01.webp" },
+        members: [
+          { name: "EUNIKE AYU PUTRI W.", art: "assets/panitia/cs-02.webp" },
+          { name: "RANNI FIRDIA ZAHRA", art: "assets/panitia/cs-03.webp" },
+          { name: "PARHAN ABIYANTA PUTRA", art: "assets/panitia/cs-04.webp" }
+        ]
+      }
     ]
   };
 

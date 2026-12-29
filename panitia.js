@@ -10,28 +10,37 @@ const shade = modal.querySelector('.shade');
 const foot = modal.querySelector('.crew-note');
 const title = modal.querySelector('h2');
 const close = modal.querySelector('.close');
-const note = modal.querySelector('#sampleNote');
+const detail = document.getElementById('crewCard');
+const detailImage = detail.querySelector('img');
+const leaderName = modal.querySelector('.leader-name');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 const icon = id => '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#'+id+'"/></svg>';
 const layers = '<span class="layer"></span>'.repeat(3);
 const cover = '<span class="crew-face" aria-hidden="true"></span>';
 
+// Satu lembar gambar untuk setiap tumpukan. Ukurannya mengikuti server/previews.cjs.
+const committee = window.EXPO.COMMITTEE;
+function preview(el, sheet, index, count) {
+  const columns = Math.ceil(Math.sqrt(count));
+  const rows = Math.ceil(count / columns);
+  const x = (index % columns) * 100 / Math.max(1, columns-1);
+  const y = Math.floor(index / columns) * 100 / Math.max(1, rows-1);
+  el.style.setProperty('--art', 'url("'+sheet+'") '+x+'% '+y+'% / '+columns*100+'% '+rows*100+'%');
+}
 function theme(el, d) {
   el.dataset.divisi = d.code;
-  el.style.setProperty('--art', 'url("'+d.art+'")');
-  el.style.setProperty('--color', d.color);
+  preview(el, committee.covers, committee.divisions.indexOf(d), committee.divisions.length);
 }
 
-window.EXPO.COMMITTEE.divisions.forEach(d => {
+committee.divisions.forEach(d => {
   const btn = document.createElement('button');
   btn.className = 'deck';
   btn.setAttribute('aria-haspopup','dialog');
   if (d.desc) btn.setAttribute('aria-description', d.desc);
-  btn.setAttribute('aria-label', d.name+', '+d.count+' orang');
+  const count = 1 + d.members.length;
+  btn.setAttribute('aria-label', d.name+', '+count+' orang, '+d.role+' '+d.head.name);
   theme(btn, d);
-  btn.innerHTML = layers + cover + '<span class="stats">'+icon('users')+d.count+' orang</span>';
-  const head = typeof d.head === 'string' ? d.head : d.head?.name;
-  if (head) setName(btn.querySelector('.crew-face'), head);
+  btn.innerHTML = layers + cover + '<span class="stats">'+icon('users')+count+' orang</span>';
   grid.append(btn);
   btn.onclick = () => openDeck(d, btn);
 });
@@ -76,57 +85,45 @@ function fromRect(dest,origin){
  return 'translate('+x+'px,'+y+'px) scale('+(o.width/d.width)+','+(o.height/d.height)+')';
 }
 
-function setName(face, name) {
-  const text = document.createElement('span');
-  text.className = 'printed-name';
-  text.textContent = name;
-  if (name.length > 28) text.style.fontSize = '3.6cqw';
-  face.append(text);
-}
-
-// Tanpa data pribadi, gunakan contoh yang tercetak di kartu dari ZIP.
-function profile(card, raw, d, index) {
-  const coordinator = index === 0;
-  const person = typeof raw === 'string' ? { name: raw } : raw || {};
-  const name = person.name || 'Contoh '+d.printed;
-  const label = coordinator ? 'KO, koordinator '+name+', tutup divisi' : 'Anggota '+index+', '+name;
-  card.setAttribute('aria-label', label);
-  card.innerHTML = (coordinator ? layers : '') +
+function profile(card, person, role) {
+  const leader = card === lead;
+  card.setAttribute('aria-label', leader ? role+', '+person.name+', tutup divisi' : 'Perbesar kartu '+person.name);
+  card.innerHTML = (leader ? layers : '') +
     '<span class="flip">'+cover+'<span class="profile" aria-hidden="true">'+
-      '<span class="portrait">?</span>'+
-      (coordinator ? '<span class="role">'+icon('crown')+'KO</span>' : '')+
+      (leader ? '<span class="role">'+icon('crown')+(role === 'Project Officer' ? 'PO' : 'KO')+'</span>' : '')+
     '</span></span>';
-  if (person.name) {
-    setName(card.querySelector('.profile'), person.name);
-    setName(card.querySelector('.crew-face'), person.name);
+  if (leader) {
+    card.querySelector('.profile').style.setProperty('--art', 'url("'+person.art+'") center / cover');
   } else {
-    note.hidden = false;
-  }
-  if (person.photo) {
-    const img = new Image();
-    img.alt = '';
-    const portrait = card.querySelector('.portrait');
-    img.onload = () => portrait.replaceChildren(img);
-    img.src = person.photo;
+    card.setAttribute('aria-haspopup','dialog');
+    card.onclick = () => {
+      detail.querySelector('button').style.setProperty('--art', card.style.getPropertyValue('--art'));
+      detailImage.alt = person.name;
+      detailImage.src = person.art;
+      detail.showModal();
+    };
   }
 }
+detail.onclick = () => detail.close();
+detail.onclose = () => detailImage.removeAttribute('src');
 
 function renderMembers(d) {
-  const total = d.count-1;
+  const total = d.members.length;
   title.textContent = d.name;
-  stage.classList.toggle('many',total>8);
-  stage.classList.toggle('four',total===4);
-  stage.classList.toggle('medium',total>=6 && total<=8);
+  leaderName.textContent = d.role+' · '+d.head.name;
+  stage.classList.toggle('many', total > 8);
+  stage.classList.toggle('large', total > 16);
+  stage.classList.toggle('medium', total >= 5 && total <= 8);
   row.replaceChildren();
-  note.hidden = true;
-  profile(lead, d.head, d, 0);
-  for (let i=1; i<=total; i++) {
-    const card = document.createElement('div');
+  profile(lead, d.head, d.role);
+  d.members.forEach((person, i) => {
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'member';
-    card.setAttribute('role','listitem');
-    profile(card, d.members[i-1], d, i);
+    preview(card, d.preview, i, total);
+    profile(card, person);
     row.append(card);
-  }
+  });
 }
 
 // Jaga jeda tetap pendek meskipun jumlah anggota satu divisi cukup banyak.
@@ -170,7 +167,7 @@ async function openDeck(d, btn) {
   source.style.opacity = 0;
   const last = 340 + (row.children.length-1)*interval(false) + 510;
   const moves = [
-    appear(close,190,200), appear(shade,320,0), appear(title,260,180),
+    appear(close,190,200), appear(shade,320,0), appear(title.parentElement,260,180),
     appear(foot,240,last+100), deal(false,340),
     motion(lead,[{transform:start},{transform:'none'}],385), flip(lead,455,last)
   ];
@@ -194,7 +191,7 @@ async function closeDeck() {
   const delay = 160 + 295 + (row.children.length-1)*interval(true);
   const moves = [
     appear(close,155,0,true), flip(lead,315,0,true), deal(true,160),
-    appear(foot,150,0,true), appear(title,170,delay-80,true), appear(shade,300,delay,true),
+    appear(foot,150,0,true), appear(title.parentElement,170,delay-80,true), appear(shade,300,delay,true),
     motion(lead,[{transform:fromRect(lead,source)},{transform:'none'}],300,delay,true)
   ];
   lead.querySelectorAll('.layer').forEach((el,i)=>{
@@ -206,6 +203,7 @@ async function closeDeck() {
 }
 
 modal.onclose = () => {
+  if (detail.open) detail.close();
   stopSound();
   modal.getAnimations({subtree:true}).forEach(a=>a.cancel());
   source.style.opacity = '';
