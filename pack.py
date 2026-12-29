@@ -20,10 +20,6 @@ def single(source):
             js='window.loadBundledScene = function () {\n'+scene+'\n};\n'+js
             dream=(src/'dream.js').read_text().replace('<link rel="stylesheet" href="dream.css">', '<style>'+(src/'dream.css').read_text()+'</style>')
             js='window.loadBundledDream = function () {\n'+dream+'\n};\n'+js
-            covers=','.join("'"+data(src/f'assets/cover-{i}.webp')+"'" for i in range(1,6))
-            js=js.replace("url(assets/cover-' + ((boothIdx(b.id) % 5) + 1) + '.webp)","url(' + offlineArt[boothIdx(b.id) % 5] + ')")
-            js=js.replace("  var D = window.EXPO", "  var offlineArt=["+covers+"];\n  var D = window.EXPO")
-            assert js.count("offlineArt")==2 and "assets/cover-" not in js
         html=html.replace('<script defer src="'+file+'"></script>','<script>\n'+js+'\n</script>')
     for path in (src/'assets').iterdir():
         if 'assets/'+path.name in html:html=html.replace('assets/'+path.name,data(path))

@@ -139,14 +139,20 @@
   var FIELD_DEPTH = 27.6;
   var SCHOOL_Z = 18.9;
   var GARDEN_X = 19.5;
+  var RTH_X = -18.1;
+  var RTH_STANDS = [
+    { name: 'Collab', z: -5.55, icon: '<circle cx="8" cy="8" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M15 5a3 3 0 0 1 0 6m2 2a6 6 0 0 1 5 6v1"/>' },
+    { name: 'Photo Booth', z: 5.55, icon: '<rect x="2" y="7" width="20" height="14" rx="3"/><path d="m7 7 2-4h6l2 4"/><circle cx="12" cy="14" r="4"/>' }
+  ];
   // Tiga untai membentang di atas dua baris booth.
-  var STRANDS = [-7.5, 0, 7.5], WX = 14.7;
+  var FIRST_ROW = -8.35, ROW_SPACING = 3.85;
+  var STRANDS = [.5, 2.5, 4.5].map(function (i) { return FIRST_ROW + ROW_SPACING * i; }), WX = 14.7;
   var LAMPS = STRANDS.flatMap(function (z) { return [[-14.4,z],[14.4,z]]; });
   var SLOTS = window.EXPO.BOOTHS.map(function (booth) {
     var right = booth.side === 'right';
-    return { x: right ? 12.7 : -12.7, z: (booth.row - 2.5) * 3.85, r: right ? -Math.PI / 2 : Math.PI / 2 };
+    return { x: right ? 12.7 : -12.7, z: FIRST_ROW + booth.row * ROW_SPACING, r: right ? -Math.PI / 2 : Math.PI / 2 };
   });
-  var SPONSORS = [[-6.6,-11.55],[6.6,-11.55],[-6.6,11.55],[6.6,11.55]];
+  var SPONSORS = [[-5.95,-11.55],[5.95,-11.55],[-5.95,11.25],[5.95,11.25]];
 
   function win(b, cx, cy, z0, lit) {
     b.em = lit ? 1 : 0;
@@ -170,9 +176,12 @@
   var TREES = (function () {
     var r = mulberry(21), a = [], z;
     for (z = -24; z <= 24; z += 5.2) {
-      a.push([-GARDEN_X + r() * 1.4, z, 0.55 + r() * 0.2, r()]);
+      if (Math.abs(z) > 14.7) a.push([-GARDEN_X + r() * 1.4, z, 0.55 + r() * 0.2, r()]);
       a.push([GARDEN_X - r() * 1.4, z + 1, 0.55 + r() * 0.2, r()]);
     }
+    [-12,-9,-2.45,2.45,9,12].forEach(function(z){
+      a.push([RTH_X - 1.94, z, .48 + r() * .16, r()]);
+    });
     return a;
   })();
  
@@ -203,9 +212,9 @@
     var lime = hex('#c4d75c'), wall = hex('#a5ca74'), canopy = hex('#573e32');
     schoolWing(b, wall, hex('#8fb95f'));
     // Atap utama melengkung sepanjang sayap.
-    b.xf(0, -SCHOOL_Z, Math.PI / 2);
+    b.xf(0, SCHOOL_Z, Math.PI / 2);
     b.arch(0, 4.83, 0, 4.15, 1.6, 30.8, hex('#a2be65'), 24);
-    b.xf(0, -SCHOOL_Z, 0);
+    b.xf(0, SCHOOL_Z, Math.PI);
     // Tangga naik dari lapangan ke pintu aula di lantai dua.
     var steps = 14, rise = 2.42 / steps, run = 0.25;
     for (var i = 0; i < steps; i++) {
@@ -298,6 +307,45 @@
     paint(0,0,.10,19.6,white,.058);
   }
 
+  function buildGarden(b) {
+    var lilac = hex('#cea4e7'), stone = hex('#f5ebf4'), grass = hex('#84b58c');
+    b.box(RTH_X,.04,0,6.16,.04,FIELD_DEPTH,lilac);
+    b.box(RTH_X+2.26,.065,0,1.02,.025,FIELD_DEPTH,stone);
+    [-1,1].forEach(function(sign) {
+      b.box(RTH_X-1.86,.09,sign*10.7,1.95,.09,6.1,grass);
+      b.box(RTH_X-1.86,.09,sign*1.9,1.95,.09,3.45,grass);
+      b.box(RTH_X+.12,.22,sign*1.75,1.85,.33,.59,hex('#966449'));
+      b.box(RTH_X+.12,.46,sign*1.75,2,.15,.68,hex('#dba46d'));
+      b.box(RTH_X+.12,.69,sign*2.03,2,.38,.11,hex('#b17d57'));
+    });
+    RTH_STANDS.forEach(function(stall) {
+      b.xf(RTH_X,stall.z,Math.PI/2);
+      var post = hex('#55526a'), white = hex('#fffdf8');
+      b.box(0,.11,0,3.72,.1,3.45,white);
+      b.box(0,1.23,-1.48,3.45,2.27,.1,hex('#c4cde0'));
+      [-1.67,1.67].forEach(function(x) {
+        [-1.48,1.48].forEach(function(z){ b.box(x,1.29,z,.11,2.46,.11,post); });
+      });
+      b.box(0,2.46,0,3.86,.21,3.65,white);
+      b.frustum(0,2.56,0,3.85,3.63,.78,2.8,1.15,hex('#a3aec6'),true);
+      if (stall.z < 0) {
+        b.box(0,.58,.85,3.12,.89,.62,hex('#7164ab'));
+        b.box(0,1.05,.85,3.26,.12,.72,white);
+        [-.97,.97].forEach(function(x){
+          b.prism(x,.12,-.46,.26,.26,.6,10,post);
+          b.prism(x,.72,-.46,.36,.36,.12,12,hex('#e2ad62'));
+        });
+      } else {
+        b.box(0,1.28,-1.35,2.96,1.99,.12,hex('#faadce'));
+        b.box(0,1.34,-1.27,2.42,1.53,.08,white);
+        b.box(-1.23,.88,.96,.12,1.5,.12,post);
+        b.box(-1.23,1.68,.96,.7,.5,.42,post);
+        b.box(-1.23,1.68,1.2,.27,.27,.09,hex('#99d4f1'));
+      }
+    });
+    b.xf(0,0,0);
+  }
+
   function buildStatic() {
     var b = new Builder();
     b.box(0, -.48, 0, 46, 1, 55, hex('#d6d9e3'), true);
@@ -318,12 +366,13 @@
     [-GARDEN_X, GARDEN_X].forEach(function (x) {
       b.box(x, 0.039, 0, 6.2, 0.026, 54, hex('#9daf99'), true);
     });
+    buildGarden(b);
     TREES.forEach(function (t) { tree(b, t[0], t[1], t[2], t[3]); });
 
     b.xf(0, -SCHOOL_Z, 0);
-    buildAula(b);
-    b.xf(0, SCHOOL_Z, Math.PI);
     buildOsis(b);
+    b.xf(0, SCHOOL_Z, Math.PI);
+    buildAula(b);
     b.xf(0, 0, 0);
 
     LAMPS.forEach(function (p) {
@@ -355,7 +404,8 @@
       blob(s.x + 0.55, s.z - 0.5, sx, sz, 0.55);
     });
     SPONSORS.forEach(function(p){ blob(p[0]+.45,p[1]-.3,5.2,5.2,.44); });
-    blob(0,-13.6,5,6,.35);
+    blob(0,13.6,5,6,.35);
+    RTH_STANDS.forEach(function(stall){ blob(RTH_X+.4,stall.z-.3,5,5,.42); });
     TREES.forEach(function (t) { var r = 2.4 * t[2]; blob(t[0] + 0.7, t[1] - 0.5, r * 2, r * 2, 0.45); });
     return a;
   }
@@ -604,10 +654,28 @@
       box.appendChild(l); t.label = l;
     });
  
+    var compass = document.createElement('div');
+    compass.className = 'map-compass';
+    compass.setAttribute('role','img');
+    compass.setAttribute('aria-label','Arah utara');
+    compass.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#b8b3d3" d="m4 24 20-4 20 4-20 4z"/><path fill="#db3676" d="M24 4 17 24h14Z"/><path fill="#332854" d="m24 44-7-20h14Z"/><circle cx="24" cy="24" r="3" fill="white"/></svg>';
+    box.appendChild(compass);
+    var pins = RTH_STANDS.map(function(stall) {
+      var pin = document.createElement('button');
+      pin.type = 'button';
+      pin.className = 'map-pin';
+      pin.setAttribute('aria-label',stall.name + ' di RTH');
+      pin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + stall.icon + '</svg><span>RTH · ' + stall.name + '</span>';
+      pin.addEventListener('pointerdown',function(e){e.stopPropagation();});
+      pin.addEventListener('click',function(e){e.stopPropagation();pin.focus({preventScroll:true});});
+      box.appendChild(pin);
+      return pin;
+    });
+
     // ----- kamera -----
     var FOV = 0.66, W = 1, H = 1, DPR = 1, visible = true, hoverId = null, activeId = opts.active || null;
     var VP = null, camPos = [0, 0, 0], basis = null;
-    var HOME = { az: 0, el: 1.13, dist: 76, tx: 0, ty: 1.2, tz: 0 };
+    var HOME = { az: 0, el: 1.28, dist: 76, tx: -1.9, ty: 1.2, tz: 0 };
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
     var cam = reduce ? Object.assign({}, HOME) : { az: -.24, el: 1.12, dist: 94, tx: 0, ty: 1.2, tz: 1 }, goal = Object.assign({}, HOME);
     var ease = 0.052;
@@ -615,7 +683,7 @@
     var spot = { x: 0, z: 0, r: 3.4, i: 0, c: [1, 1, 1] };
  
     function wide() { return W > 760 || (W > H && H <= 520); }
-    function homeDist() { var dw = 19.2 / (Math.tan(FOV / 2) * W / H); return Math.min(245, Math.max(79, dw)); }
+    function homeDist() { var dw = 21.4 / (Math.tan(FOV / 2) * W / H); return Math.min(245, Math.max(79, dw)); }
     function layoutShift() {
       requestDraw();
       var pan = !!activeId;
@@ -638,7 +706,7 @@
     function focusBooth(id) {
       var t = tents.filter(function (x) { return x.id === id; })[0];
       if (!t) return;
-      var az = t.rot, corner = Math.abs(t.c[2]) > 9;
+      var az = t.rot, corner = Math.abs(t.c[2]) > 8;
       // Arahkan kamera dari tengah lapangan agar atap sponsor tidak menutupi booth sudut.
       if (corner) az -= Math.sign(t.c[0] * t.c[2]) * 0.32;
       az += Math.round((cam.az - az) / (2 * Math.PI)) * 2 * Math.PI;
@@ -759,6 +827,16 @@
       drawPts(pts);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(true);
  
+      compass.hidden = !!activeId;
+      if (!activeId) compass.style.transform = 'rotate(' + cam.az + 'rad)';
+      pins.forEach(function(pin,i) {
+        var xy = project([RTH_X,3.42,RTH_STANDS[i].z]);
+        pin.hidden = !!activeId || !xy || cam.el < .62 || xy[0]<13 || xy[0]>W-13 || xy[1]<13 || xy[1]>H-13;
+        if (pin.hidden) return;
+        pin.classList.toggle('align-end',xy[0] > W - 155);
+        pin.classList.toggle('below',xy[1] < 60);
+        pin.style.transform = 'translate(' + xy[0].toFixed(2) + 'px,' + xy[1].toFixed(2) + 'px) translate(-50%,-50%)';
+      });
       tents.forEach(function (tt) {
         var p = project([tt.c[0],3.1,tt.c[2]]);
         tt.label.hidden = !!activeId || !p || p[0]<0 || p[0]>W || p[1]<0 || p[1]>H;

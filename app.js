@@ -246,7 +246,7 @@
       }).join('');
       var more = b.majors.length - 3;
       return '<button class="tile' + (S.booth === b.id ? ' on' : '') + '" style="' + boothStyle(b) + '" data-act="booth" data-id="' + b.id + '" aria-haspopup="dialog">' +
-        '<div class="tile-art" style="background-image:url(assets/cover-' + ((boothIdx(b.id) % 5) + 1) + '.webp)"><b>BOOTH ' + pad(index + 1) + '</b></div>' +
+        '<div class="tile-art"><b>BOOTH ' + pad(index + 1) + '</b></div>' +
         '<h2>' + esc(b.name) + '</h2><p class="tile-majors">' + preview + '</p>' +
         (more > 0 ? '<span class="tile-more">+' + more + ' jurusan lainnya</span>' : '') + '</button>';
     }).join('');

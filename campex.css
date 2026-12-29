@@ -195,7 +195,6 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 .btn:not(.ghost):hover{background:linear-gradient(105deg,#6537aa,#3449b7)}
 .btn.ghost:hover{border-color:#6553be;color:#402e91;background:#f6f5ff}
 .intro-actions .btn:not(.ghost){box-shadow:0 6px 18px #514ac327}
-.tile .tile-art b{background:#fffffff2;color:#292a48}
 #kuis .quiz{background:linear-gradient(118deg,#e3f8ef,#f6f4ff 50%,#ffeaf2);border-color:var(--line)}
 .quiz:before{display:none}
 .q-dots i{background:#cacbe3}
@@ -245,8 +244,7 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 }
 
 #boothTiles .tile{min-width:0;overflow-wrap:anywhere}
-#boothTiles .tile-art{background-color:var(--c);background-blend-mode:luminosity}
-#boothTiles .tile-art::before{content:"";position:absolute;inset:0;background:linear-gradient(110deg,var(--c) 4%,transparent 97%)}
+#boothTiles .tile-art{background:var(--c)}
 #boothTiles .tile-art b{background:#fff;color:#22213b;font-weight:700}
 #boothTiles .tile:hover{border-color:var(--c)}
 .tile-majors{display:grid;gap:4px;margin:5px 0 0}
@@ -267,3 +265,13 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
   .tile-majors span{gap:4px}
   .tile-majors span::before{flex-basis:4px;height:4px}
 }
+
+.map-compass{position:absolute;left:16px;top:16px;width:46px;pointer-events:none;background:#fffffff0;border-radius:50%;box-shadow:0 3px 14px #26175324}
+.map-compass svg,.map-pin svg{width:100%;height:auto;display:block}
+.scene-dialog .ex3 button.map-pin{position:absolute;top:0;left:0;width:clamp(23px,3.45vh,34px);aspect-ratio:1;min-width:0;min-height:0;border:2px solid white;border-radius:50%;padding:4px;background:#634591;color:#fff;box-shadow:0 2px 5px #12193b33;cursor:pointer}
+.map-pin span{position:absolute;bottom:calc(100% + 8px);left:0;padding:6px 10px;background:#352957;color:white;border-radius:8px;font-size:.78rem;white-space:nowrap;pointer-events:none;visibility:hidden}
+.map-pin:hover,.map-pin:focus{z-index:2}
+.map-pin:hover span,.map-pin:focus span{visibility:visible}
+@media(max-width:600px){.scene-dialog .ex3 button.map-pin{width:24px;padding:3px}}
+.map-pin.align-end span{left:auto;right:0}
+.map-pin.below span{bottom:auto;top:calc(100% + 8px)}

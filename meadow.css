@@ -190,3 +190,30 @@ main>#expo-hunt.sec:not(#kuis) .sky:after {background-position:12% center,89% to
   #expo-hunt .hunt-path {display:none}
   #expo-hunt p {max-width:34ch;font-size:.96rem}
 }
+
+/* Pertanyaan umum */
+main>#faq.sec {
+  min-height:auto;overflow:hidden;
+  padding:clamp(78px,8vw,140px) 0 clamp(56px,7vw,110px);
+  background:radial-gradient(ellipse at 0 50%,#fce6f4,transparent 46%),
+    radial-gradient(ellipse at 100% 76%,#d7f4ef,transparent 48%),linear-gradient(#e9edff,#fff 85%);
+}
+#faq .wrap{max-width:890px}
+#faq h2{font-size:clamp(2rem,4.6vw,4.8rem);letter-spacing:-.067em;text-align:center;color:#2b254f;margin-bottom:clamp(26px,3vw,46px)}
+#faq h2 span{color:#7646bc}
+.faq-list{background:#fffc;border:1px solid #d5cee8;border-radius:24px;padding:0 clamp(18px,3vw,36px);box-shadow:0 10px 32px #3928570a}
+#faq details+details{border-top:1px solid #e3dff1}
+#faq summary{list-style:none;cursor:pointer;position:relative;padding:21px 42px 21px 0;color:#2b254f;font-size:clamp(1rem,1.4vw,1.16rem);font-weight:700;line-height:1.35;letter-spacing:-.02em}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary:before,#faq summary:after{content:"";position:absolute;top:50%;right:4px;width:16px;height:2px;background:#7440b2;border-radius:2px}
+#faq summary:after{transform:rotate(90deg);transition:transform .2s ease}
+#faq details[open] summary:after{transform:rotate(0)}
+#faq details[open] summary,#faq summary:hover{color:#7136ae}
+#faq summary:focus-visible{outline:2px solid #7540ad;outline-offset:2px;border-radius:6px}
+#faq p{line-height:1.65;margin:-6px 0 22px;color:var(--text-2);max-width:67ch}
+#faq a{color:#63319f;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+@media(max-width:600px){
+  #faq summary{padding:18px 32px 18px 0}
+  #faq p{font-size:.94rem}
+  .faq-list{border-radius:18px}
+}

@@ -3,7 +3,6 @@
 const page = document.getElementById('panitia');
 const grid = document.getElementById('committee');
 const modal = document.getElementById('crewDialog');
-const sound = page.querySelector('.sound');
 const lead = modal.querySelector('.lead');
 const row = modal.querySelector('.row');
 const stage = modal.querySelector('.stage');
@@ -16,10 +15,6 @@ const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 const icon = id => '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#'+id+'"/></svg>';
 const layers = '<span class="layer"></span>'.repeat(3);
 const cover = '<span class="crew-face" aria-hidden="true"></span>';
-
-page.querySelectorAll('.wave').forEach(el=>{
- el.innerHTML=[3,4,7,5,12,9,20,10,8,18,38,25,11,26,58,76,43,20,34,51,24,14,27,16,9,18,11,5,8,4].map((h,i)=>'<rect x="'+(i*6)+'" y="'+(40-h/2)+'" width="3.5" height="'+h+'" rx="1.75" fill="currentColor" opacity="'+(.1+Math.sin(i/30*Math.PI*.75)**3*.67)+'"/>').join('');
-});
 
 function theme(el, d) {
   el.dataset.divisi = d.code;
@@ -47,17 +42,16 @@ function stopSound(){
   playing.forEach(src => src.stop());
   playing.clear();
 }
-sound.onclick=()=>{
- const on=sound.getAttribute('aria-pressed')==='false';
- if(on){
-  try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}
-  catch{sound.querySelector('span').textContent='Suara tak tersedia';return}
- }
- sound.setAttribute('aria-pressed',on);sound.querySelector('span').textContent=on?'Suara aktif':'Suara mati';
- if(on)flick(0,1); else stopSound();
-};
+function enableSound() {
+  const Context = window.AudioContext || window.webkitAudioContext;
+  if (!Context) return;
+  try {
+    if (!audio || audio.state === 'closed') audio = new Context();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch { audio = null; }
+}
 function flick(ms,tone=0){
- if(!audio||sound.getAttribute('aria-pressed')==='false')return;
+ if(!audio || audio.state === 'closed')return;
  const at=audio.currentTime+ms/1000,len=.13,buf=audio.createBuffer(1,Math.floor(audio.sampleRate*len),audio.sampleRate);
  const samples=buf.getChannelData(0);
  for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1;
@@ -165,6 +159,7 @@ function deal(reverse=false,initial=0){
 
 async function openDeck(d, btn) {
   if (phase || modal.open) return;
+  enableSound();
   phase = 'opening';
   source = btn;
   theme(modal, d);

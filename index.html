@@ -69,7 +69,6 @@
       <p class="intro-text" id="introText"></p>
       <div class="intro-actions">
         <button class="btn" data-act="gohero" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#i-cube"/></svg>Jelajahi Expo 3D</button>
-        <a class="btn ghost" href="/kuis" data-route="kuis">Kuis Jurusan</a>
       </div>
     </div>
     <figure class="key-art">
@@ -205,6 +204,39 @@
   </svg>
 </section>
 
+<section class="sec" id="faq" data-page="hero" aria-labelledby="faqTitle">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="wrap rv">
+    <h2 id="faqTitle">Pertanyaan <span>umum</span></h2>
+    <div class="faq-list">
+      <details>
+        <summary>Apa itu Campus Expo SMANSA?</summary>
+        <p>Di Campus Expo SMA Negeri 1 Gresik, kamu bisa ngobrol langsung dengan alumni tentang jurusan, pengalaman kuliah, dan cara mereka memilih kampus.</p>
+      </details>
+      <details>
+        <summary>Perlu daftar dulu untuk datang?</summary>
+        <p>Kamu bisa langsung datang tanpa mendaftar. Cek <a href="/info" data-route="info">Info Acara</a> untuk melihat pengumuman tanggal dan lokasi.</p>
+      </details>
+      <details>
+        <summary>Kalau belum tahu mau ambil jurusan apa, mulai dari mana?</summary>
+        <p>Coba <a href="/kuis" data-route="kuis">Kuis Jurusan</a>. Pilih jawaban yang paling sesuai dengan minatmu, lalu gunakan tiga bidang yang muncul sebagai titik awal untuk memilih booth.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara menemukan booth jurusanku?</summary>
+        <p>Buka <a href="/booth" data-route="booths">Lineup Booth</a> dan pilih kartu untuk melihat daftar lengkap jurusan. Di <a href="/denah" data-route="denah">Denah 3D</a>, ketuk nomor booth untuk melihat posisinya dari dekat.</p>
+      </details>
+      <details>
+        <summary>Apa yang bisa aku tanyakan ke alumni?</summary>
+        <p>Coba tanya seperti apa tugas semester pertama, berapa biaya praktikum, atau apa yang paling mengejutkan saat mulai kuliah. Kalau sedang membandingkan dua jurusan, ajukan pertanyaan yang sama di kedua booth.</p>
+      </details>
+      <details>
+        <summary>Bagaimana cara mengumpulkan poin Expo Hunt?</summary>
+        <p>Minta kode 5 digit dari penjaga booth yang kamu kunjungi. Buka <a href="/expo-hunt" data-route="expo-hunt">Expo Hunt</a>, pilih kelasmu, lalu tukarkan kodenya.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== INFO + HITUNG MUNDUR ===================== -->
 <section class="sec" id="info" data-page="info" hidden>
   <div class="sky" aria-hidden="true"></div>
@@ -238,12 +270,9 @@
   <div class="wrap">
     <div class="crew-intro rv">
       <div class="title">
-        <svg class="wave" viewBox="0 0 180 80" aria-hidden="true"></svg>
         <h1 lang="en">Meet the <em>Crew<svg viewBox="0 0 220 17" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M1 12Q87-2 215 3l-9 1 14 2Q122 5 8 17l7-3-15 1z"/></svg></em></h1>
-        <svg class="wave" viewBox="0 0 180 80" aria-hidden="true"></svg>
-        </div>
+      </div>
       <p>Pilih tumpukan kartu untuk melihat anggota divisi.</p>
-      <button class="sound" aria-pressed="false" aria-label="Efek suara kartu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg><span>Suara mati</span></button>
     </div>
     <div id="committee"></div>
   </div>
