@@ -514,7 +514,7 @@
     '.ex3.drag{cursor:grabbing}.ex3.hover{cursor:pointer}' +
     '.ex3 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}' +
     '.ex3-lab{position:absolute;left:0;top:0;display:grid;place-items:center;font:900 clamp(12px,1.7vh,17px)/1 "DM Sans",sans-serif;width:clamp(22px,3.45vh,36px);aspect-ratio:1;padding:0;color:#17192d;background:#fff;border:2px solid var(--c);border-radius:50%;box-shadow:0 2px 5px #12193b30;will-change:transform}' +
-    '.ex3-lab.on,.ex3-lab:focus-visible{background:var(--c);border-color:white}' +
+    '.ex3-lab.on,.ex3-lab:focus-visible{background:var(--c);color:var(--ink);border-color:white}' +
     '@media(max-width:600px){.ex3-lab{width:clamp(20px,5.9vw,28px);font-size:12px}}' +
     '@media(max-height:460px){.ex3-lab{width:4.7vh;font-size:clamp(9px,2.9vh,12px);border-width:1px}}';
   document.head.appendChild(css);
@@ -582,7 +582,7 @@
     var stat = mkBatch(buildStatic()), blobs = mkBuf(buildBlobs(), 6);
     var tents = booths.slice(0, SLOTS.length).map(function (bo, i) {
       var s = SLOTS[i], col = hex(bo.color || '#6154c5'), t = buildTent(s.x, s.z, s.r, col);
-      return { id: bo.id, name: bo.name, rot: s.r, color: col, hexColor: bo.color, batch: mkBatch(t), pad: mkBatch(t.pad), pts: t.pts, min: t.min, max: t.max, c: t.c, glow: 0, glowT: 0, label: null };
+      return { id: bo.id, name: bo.name, rot: s.r, color: col, hexColor: bo.color, ink: bo.ink, batch: mkBatch(t), pad: mkBatch(t.pad), pts: t.pts, min: t.min, max: t.max, c: t.c, glow: 0, glowT: 0, label: null };
     });
     var allPts = buildPoints(); tents.forEach(function (t) { allPts = allPts.concat(t.pts); });
     var pts = mkBuf(allPts, 9);
@@ -594,6 +594,7 @@
       l.hidden = true;
       l.className = 'ex3-lab';
       l.style.setProperty('--c',t.hexColor);
+      l.style.setProperty('--ink',t.ink);
       l.textContent = t.id.slice(1);
       l.dataset.booth = t.id;
       l.setAttribute('aria-label','Booth ' + l.textContent);

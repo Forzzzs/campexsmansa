@@ -123,26 +123,167 @@ window.EXPO = (function () {
 
   // ---------- Booth ----------
   // Dari sisi aula: kiri 1–6, kanan 12–7.
-  // faculties = id bidang dari FACULTIES, atau kosong untuk booth umum (isi note + topics + color).
-  // people: [{ name:'Rani', photo:'kakak/rani.jpg', major:'Informatika', campus:'ITS' }, 'Budi']
-  var ASK_DEFAULT = ['Mata kuliah yang dipelajari', 'Prospek kerja', 'Biaya & kehidupan kuliah', 'Tips masuk jurusan', 'Suka duka kuliah'];
-  var BOOTHS = [];
-  function addGroup(name, color, count, faculties) {
-    for (var n = 0; n < count; n++) {
-      var number = BOOTHS.length + 1;
-      BOOTHS.push({
-        id: 'B' + number, name: 'Booth ' + name, color: color,
-        faculties: faculties, people: [],
-        side: number <= 6 ? 'left' : 'right',
-        row: number <= 6 ? 6 - number : number - 7
-      });
-    }
+  function booth(number, name, color, faculties, majors) {
+    return {
+      id: 'B' + number, name: name, color: color, majors: majors, faculties: faculties,
+      side: number <= 6 ? 'left' : 'right',
+      row: number <= 6 ? 6 - number : number - 7
+    };
   }
-  addGroup('Kesehatan', '#ffeb18', 3, ['01']);
-  addGroup('Soshum', '#21aafa', 3, ['04','07','08']);
-  addGroup('FMIPA, Pendidikan, Sastra & Budaya', '#98f323', 2, ['05','06']);
-  addGroup('Teknik', '#ff302c', 4, ['02','03']);
+  var BOOTHS = [
+    booth(1, 'Kesehatan', '#9be485', ['01'], [
+      'S1 Kedokteran',
+      'S1 Kedokteran Gigi',
+      'S1 Kedokteran Hewan'
+    ]),
+    booth(2, 'Kesehatan', '#803dc8', ['01'], [
+      'S1 Kesehatan Masyarakat',
+      'S1 Gizi',
+      'D4 Keselamatan dan Kesehatan Kerja',
+      'S1 Keselamatan dan Kesehatan Kerja'
+    ]),
+    booth(3, 'Kesehatan', '#81d4ff', ['01'], [
+      'D3 Keperawatan',
+      'D4 Keperawatan',
+      'S1 Keperawatan',
+      'D3 Kebidanan',
+      'S1 Kebidanan',
+      'D3 Rekam Medis dan Informasi Kesehatan',
+      'S1 Farmasi'
+    ]),
+    booth(4, 'Soshum', '#d6dbe2', ['04'], [
+      'S1 Bisnis',
+      'S1 Bisnis Digital',
+      'S1 Ekonomi',
+      'S1 Ekonomi Islam',
+      'S1 Ekonomi Pembangunan',
+      'Entrepreneurship Business Creation',
+      'S1 Finance & Investment',
+      'S1 Ilmu Ekonomi',
+      'S1 Manajemen',
+      'D4 Manajemen Bisnis',
+      'Manajemen Bisnis',
+      'D4 Manajemen Pemasaran',
+      'D4 Manajemen Perkantoran Digital'
+    ]),
+    booth(5, 'Soshum', '#ff8b2b', ['08'], [
+      'D3 Administrasi Bisnis',
+      'S1 Administrasi Publik',
+      'S1 Hukum',
+      'D4 Ilmu Administrasi Negara',
+      'S1 Ilmu Administrasi Negara',
+      'S1 Ilmu Hukum',
+      'S1 Ilmu Komunikasi',
+      'S1 Ilmu Politik',
+      'S1 Sosiologi'
+    ]),
+    booth(6, 'Soshum', '#ff91be', ['07'], [
+      'S1 Ilmu Informasi dan Perpustakaan',
+      'S1 Psikologi',
+      'D4 Kearsipan dan Informasi Digital',
+      'D3 Akuntansi',
+      'D4 Akuntansi',
+      'S1 Akuntansi',
+      'D4 Akuntansi Bisnis Digital',
+      'D3 Perpajakan'
+    ]),
+    booth(7, 'FMIPA, Pendidikan, Sastra & Budaya', '#905534', ['05'], [
+      'S1 Statistika',
+      'D4 Statistika Bisnis',
+      'S1 Aktuaria',
+      'S1 Matematika',
+      'D4 Sains Data Terapan',
+      'S1 Teknologi Sains Data',
+      'D4 Sains Data',
+      'S1 Akuakultur',
+      'S1 Kimia',
+      'S1 Pendidikan Kimia',
+      'S1 Sains Analitik dan Instrumentasi Kimia',
+      'S1 Biologi',
+      'S1 Pendidikan Biologi'
+    ]),
+    booth(8, 'FMIPA, Pendidikan, Sastra & Budaya', '#126444', ['06', '09', '10'], [
+      'S1 Bimbingan dan Konseling',
+      'S1 Pendidikan Bahasa Jepang',
+      'S1 Pendidikan Guru Sekolah Dasar',
+      'S1 Pendidikan Kepelatihan',
+      'S1 Teknologi Pendidikan',
+      'S1 Desain Komunikasi Visual',
+      'D4 Desain Grafis',
+      'S1 Pendidikan Geografi',
+      'S1 Pendidikan Sosiologi',
+      'S1 Pendidikan Akuntansi',
+      'S1 Pendidikan Sejarah',
+      'S1 Sastra Inggris',
+      'S1 Agribisnis',
+      'S1 Agroteknologi',
+      'S1 Agroekoteknologi',
+      'S1 Kehutanan',
+      'S1 Ilmu Kelautan',
+      'D3 Produksi Tanaman Perkebunan',
+      'S1 Proteksi Tanaman'
+    ]),
+    booth(9, 'Teknik', '#183983', ['02'], [
+      'S1 Teknik Kimia',
+      'S1 Teknik Industri',
+      'FTI-SP',
+      'D4 Teknologi Rekayasa Kimia Industri',
+      'D4 Teknologi Kimia Industri',
+      'Teknik Logistik',
+      'S1 Teknik Material',
+      'S1 Teknik Metalurgi',
+      'S1 Teknik Biomedis',
+      'S1 Teknik Fisika'
+    ]),
+    booth(10, 'Teknik', '#d62030', ['02'], [
+      'S1 Teknik Mesin',
+      'S1 Teknik Elektro',
+      'D4 Teknik Mesin',
+      'D4 Teknologi Rekayasa Perancangan Manufaktur',
+      'D4 Teknologi Rekayasa Otomotif',
+      'D4 Elektro Otomasi',
+      'Elektro Industri',
+      'Teknik Tenaga Listrik (Arus Kuat)',
+      'D4 Sistem Pembangkit Energi',
+      'D4 Teknik Elektronika',
+      'D4 Teknologi Rekayasa Instrumentasi',
+      'D4 Teknologi Rekayasa Instrumentasi dan Kontrol'
+    ]),
+    booth(11, 'Teknik', '#484e5a', ['02'], [
+      'S1 Teknik Sipil',
+      'S1 Teknik Geomatika',
+      'S1 Perencanaan Wilayah dan Kota',
+      'S1 Arsitektur',
+      'S1 Desain Interior',
+      'S1 Teknik Lingkungan',
+      'S1 Teknik Sistem Perkapalan',
+      'S1 Teknik Transportasi Laut',
+      'S1 Teknik Kelistrikan Kapal',
+      'S1 Teknik Pangan',
+      'S1 Teknologi Industri Pertanian',
+      'S1 Teknologi Agroindustri',
+      'S1 Pendidikan Tata Boga',
+      'D4 Pertanahan',
+      'D4 Teknik Sipil',
+      'D4 Teknologi Rekayasa Konstruksi Jalan dan Jembatan',
+      'D4 Teknik Pengolahan Limbah',
+      'D4 Teknik Perpipaan',
+      'D4 Teknik Pengelasan',
+      'D4 Teknik Kelistrikan Kapal',
+      'D4 Transportasi',
+      'D4 Teknik Permesinan Kapal'
+    ]),
+    booth(12, 'Teknik', '#ffdc29', ['03'], [
+      'S1 Teknik Informatika',
+      'S1 Rekayasa Perangkat Lunak',
+      'S1 Sistem Informasi',
+      'Sekolah Teknik Elektro dan Informatika (STEI)',
+      'D4 Manajemen Informatika',
+      'D4 Teknologi Rekayasa Perangkat Lunak',
+      'D4 Teknik Komputer',
+      'D3 Teknologi Multimedia dan Broadcasting'
+    ])
+  ];
 
-  return { CONFIG: CONFIG, FACULTIES: FACULTIES, QUIZ: QUIZ, COMMITTEE: COMMITTEE, ASK_DEFAULT: ASK_DEFAULT, BOOTHS: BOOTHS };
+  return { CONFIG: CONFIG, FACULTIES: FACULTIES, QUIZ: QUIZ, COMMITTEE: COMMITTEE, BOOTHS: BOOTHS };
 })();
- 

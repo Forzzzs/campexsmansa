@@ -5,18 +5,25 @@
 (function () {
   'use strict';
   var D = window.EXPO, CFG = D.CONFIG, FAC = D.FACULTIES, QUIZ = D.QUIZ,
-    ASK = D.ASK_DEFAULT, BOOTHS = D.BOOTHS;
+    BOOTHS = D.BOOTHS;
  
   // ---------- helper ----------
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function pad(n) { return String(n).padStart(2, '0'); }
-  function byId(id) { return FAC.filter(function (f) { return f.id === id; })[0]; }
   function boothById(id) { return BOOTHS.filter(function (b) { return b.id === id; })[0]; }
   function boothIdx(id) { for (var i = 0; i < BOOTHS.length; i++) if (BOOTHS[i].id === id) return i; return -1; }
-  function boothColor(b) { var f = byId(b.faculties[0]); return b.color || (f ? f.color : '#7972df'); }
-  function person(p) { return typeof p === 'string' ? { name: p } : (p || {}); }
+  function boothStyle(b) {
+    return '--c:' + b.color + ';--ink:' + b.ink;
+  }
+  BOOTHS.forEach(function (b) {
+    var rgb = b.color.slice(1).match(/../g).map(function (part) {
+      var n = parseInt(part, 16) / 255;
+      return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
+    });
+    b.ink = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2] > 0.18 ? '#10101a' : '#fff';
+  });
   var toastT;
     function say(m, type) {
       var el = $('#toast'); (sceneDialog.open ? sceneDialog : document.body).appendChild(el); el.textContent = m; el.className = 'toast';
@@ -112,44 +119,30 @@
   var motion = matchMedia('(prefers-reduced-motion: reduce)');
   function renderRail() {
     $('#rail').innerHTML = BOOTHS.map(function (b) {
-      return '<button class="rchip" style="--c:' + boothColor(b) + '" data-act="booth" data-id="' + b.id + '" aria-label="Booth ' + b.id.slice(1) + '">' + b.id.slice(1) + '</button>';
+      return '<button class="rchip" style="' + boothStyle(b) + '" data-act="booth" data-id="' + b.id + '" aria-label="Booth ' + b.id.slice(1) + '">' + b.id.slice(1) + '</button>';
     }).join('');
   }
  
   // ---------- isi panel booth ----------
-  function boothPeople(b, color) {
-    var list = (b.people || []).map(person).filter(function (p) { return p.name; });
-    if (!list.length) return '<div class="bp-person soon"><div class="bp-av">?</div><div>Segera diumumkan</div></div>';
-    return list.map(function (p) {
-      var has = !!p.photo, sub = [p.major, p.campus].filter(Boolean).join(' · ') || p.role || '';
-      return '<div class="bp-person"><div class="bp-av' + (has ? ' has' : '') + '" style="--c:' + color + '"' + (has ? ' data-act="photo" data-src="' + esc(p.photo) + '" data-cap="' + esc(p.name + (sub ? ' · ' + sub : '')) + '"' : '') + '>' +
-        '<span>' + esc(p.name.trim().charAt(0).toUpperCase()) + '</span>' + (has ? '<img width="160" height="160" src="' + esc(p.photo) + '" alt="' + esc(p.name) + '" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
-        '<div><div class="bp-pn">' + esc(p.name) + '</div>' + (sub ? '<div class="bp-ps">' + esc(sub) + '</div>' : '') + '</div></div>';
-    }).join('');
-  }
   function boothPanel(b) {
-    var color = boothColor(b), facs = b.faculties.map(byId).filter(Boolean), topics = b.topics || (facs.length ? ASK : []);
-    var jur = facs.length
-      ? '<div class="bp-sec"><div class="bp-lbl">Contoh jurusan dalam rumpun ini</div>' + facs.map(function (f) {
-        return '<div class="bp-fac" style="--fc:' + f.color + '"><div class="bp-fac-h"><i>' + esc(f.icon) + '</i>' + esc(f.name) + '</div>' +
-          '<div class="bp-chips">' + f.majors.map(function (m) { return '<span>' + esc(m) + '</span>'; }).join('') + '</div></div>';
-      }).join('') + '</div>'
-      : '<div class="bp-sec"><div class="bp-lbl">Tentang booth ini</div><div class="bp-note">' + esc(b.note || 'Booth umum. Detail segera diumumkan.') + '</div></div>';
-    var ask = topics.length ? '<div class="bp-sec"><div class="bp-lbl">Bisa kamu tanyakan</div><div class="bp-chips ask">' + topics.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div></div>' : '';
     var idx = boothIdx(b.id);
-    return '<div class="bp-top"><span class="bp-id">' + esc(b.id) + '</span><span class="bp-cnt">' + (idx + 1) + ' / ' + BOOTHS.length + '</span><button class="bp-x" data-act="exit">Keluar booth</button></div>' +
-      '<div class="bp-name">' + esc(b.name.replace(/^Booth\s+/i, '')) + '</div>' + jur +
-      '<div class="bp-sec"><div class="bp-lbl">Kakak yang berjaga</div>' + boothPeople(b, color) + '</div>' + ask +
+    var majors = b.majors.map(function (major) {
+      return '<li>' + esc(major) + '</li>';
+    }).join('');
+    return '<div class="bp-top"><span class="bp-id">Booth ' + pad(idx + 1) + '</span><span class="bp-cnt">' + (idx + 1) + ' / ' + BOOTHS.length + '</span><button class="bp-x" data-act="exit">Keluar booth</button></div>' +
+      '<div class="bp-name">' + esc(b.name) + '</div>' +
+      '<div class="bp-sec"><div class="bp-lbl">Jurusan</div><ul class="bp-majors">' + majors + '</ul></div>' +
       '<div class="bp-nav"><button data-act="navb" data-d="-1">‹ Sebelumnya</button><button data-act="navb" data-d="1">Berikutnya ›</button></div>';
   }
- 
+
   // ---------- pilih / keluar booth ----------
   function selectBooth(id, fromCtl) {
     var b = boothById(id); if (!b) return;
     openScene();
     S.booth = b.id;
     hero.classList.add('in-booth');
-    panel.style.setProperty('--c', boothColor(b));
+    panel.style.setProperty('--c', b.color);
+    panel.style.setProperty('--ink', b.ink);
     var previous = panel.contains(document.activeElement) ? document.activeElement : null;
     panel.innerHTML = boothPanel(b); panel.classList.add('show'); panel.scrollTop = 0;
     if (previous) {
@@ -193,7 +186,7 @@
       if (!window.Expo3D) throw new Error('booth3d.js tidak termuat');
       ctl = window.Expo3D.init({
         container: host,
-        booths: BOOTHS.map(function (b) { return { id: b.id, name: b.name, color: boothColor(b) }; }),
+        booths: BOOTHS,
         onSelect: function (id) { if (id) selectBooth(id, true); else exitBooth(true); }
       });
     } catch (e) {
@@ -247,15 +240,15 @@
   // DAFTAR BOOTH
   // ============================================================
   function renderTiles() {
-    $('#boothTiles').innerHTML = BOOTHS.map(function (b) {
-      var fields = b.faculties.map(byId).filter(Boolean);
-      var examples = fields.flatMap(function (field) {
-        return field.majors.slice(0, fields.length === 1 ? 3 : 1);
-      });
-      var sub = examples.slice(0, 3).join(', ') || b.note || '';
-      return '<button class="tile' + (S.booth === b.id ? ' on' : '') + '" style="--c:' + boothColor(b) + '" data-act="booth" data-id="' + esc(b.id) + '">' +
-        '<div class="tile-art" style="background-image:url(assets/cover-' + ((boothIdx(b.id) % 5) + 1) + '.webp)"><b>BOOTH ' + esc(b.id) + '</b></div>' +
-        '<h2>' + esc(b.name.replace(/^Booth\s+/i, '')) + '</h2><p>' + esc(sub) + '</p></button>';
+    $('#boothTiles').innerHTML = BOOTHS.map(function (b, index) {
+      var preview = b.majors.slice(0, 3).map(function (major) {
+        return '<span>' + esc(major) + '</span>';
+      }).join('');
+      var more = b.majors.length - 3;
+      return '<button class="tile' + (S.booth === b.id ? ' on' : '') + '" style="' + boothStyle(b) + '" data-act="booth" data-id="' + b.id + '" aria-haspopup="dialog">' +
+        '<div class="tile-art" style="background-image:url(assets/cover-' + ((boothIdx(b.id) % 5) + 1) + '.webp)"><b>BOOTH ' + pad(index + 1) + '</b></div>' +
+        '<h2>' + esc(b.name) + '</h2><p class="tile-majors">' + preview + '</p>' +
+        (more > 0 ? '<span class="tile-more">+' + more + ' jurusan lainnya</span>' : '') + '</button>';
     }).join('');
   }
  
