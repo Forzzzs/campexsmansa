@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 240" fill="none">
+  <defs>
+    <linearGradient id="ribbon" x1="0" y1="230" x2="410" y2="0" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff87bf"/><stop offset=".42" stop-color="#ac78eb"/><stop offset=".73" stop-color="#729bfa"/><stop offset="1" stop-color="#6de6c5"/>
+    </linearGradient>
+    <path id="sweep" d="M-15 243C260 309 199 54 410 73Q538 85 564 -42"/>
+  </defs>
+  <use href="#sweep" stroke="url(#ribbon)" stroke-width="60" opacity=".6"/>
+  <g stroke="url(#ribbon)" stroke-width="2">
+    <use href="#sweep" y="-48"/><use href="#sweep" y="-58"/><use href="#sweep" y="-68"/>
+    <use href="#sweep" y="48"/><use href="#sweep" y="58"/><use href="#sweep" y="68"/>
+  </g>
+</svg>
