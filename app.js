@@ -5,19 +5,19 @@
 (function () {
   'use strict';
   var D = window.EXPO, CFG = D.CONFIG, FAC = D.FACULTIES, QUIZ = D.QUIZ,
-    BOOTHS = D.BOOTHS;
+    STANDS = D.STANDS;
  
   // ---------- helper ----------
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function pad(n) { return String(n).padStart(2, '0'); }
-  function boothById(id) { return BOOTHS.filter(function (b) { return b.id === id; })[0]; }
-  function boothIdx(id) { for (var i = 0; i < BOOTHS.length; i++) if (BOOTHS[i].id === id) return i; return -1; }
-  function boothStyle(b) {
+  function standById(id) { return STANDS.filter(function (b) { return b.id === id; })[0]; }
+  function standIdx(id) { for (var i = 0; i < STANDS.length; i++) if (STANDS[i].id === id) return i; return -1; }
+  function standStyle(b) {
     return '--c:' + b.color + ';--ink:' + b.ink;
   }
-  BOOTHS.forEach(function (b) {
+  STANDS.forEach(function (b) {
     var rgb = b.color.slice(1).match(/../g).map(function (part) {
       var n = parseInt(part, 16) / 255;
       return n <= 0.04045 ? n / 12.92 : Math.pow((n + 0.055) / 1.055, 2.4);
@@ -32,13 +32,13 @@
       clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove('show'); }, 2600);
     }
  
-  var S = { booth: null, route: "hero" };
+  var S = { stand: null, route: "hero" };
   var paths = {
-    hero: '/', booths: '/booth', dream: '/dream', panitia: '/panitia', info: '/info',
-    kuis: '/kuis', kampus: '/kampus', 'expo-hunt': '/expo-hunt', denah: '/denah'
+    hero: '/', stands: '/stand', dream: '/dream', panitia: '/panitia', info: '/info',
+    kuis: '/kuis', kampus: '/kampus', 'campus-hunt': '/campus-hunt', denah: '/denah'
   };
-  BOOTHS.forEach(function (b) {
-    paths[b.id.toLowerCase()] = '/booth-' + b.id.slice(1);
+  STANDS.forEach(function (b) {
+    paths[b.id.toLowerCase()] = '/stand-' + b.id.slice(1);
   });
   var localFile = location.protocol === 'file:' || /\/CAMPEX27\.html$/i.test(location.pathname);
   function routeURL(id) {
@@ -52,6 +52,9 @@
   }
   function currentRoute() {
     var legacy = location.hash.slice(1).toLowerCase();
+    if (legacy === 'booths') return 'stands';
+    if (legacy === 'expo-hunt') return 'campus-hunt';
+    legacy = legacy.replace(/^b(?=[0-9]+$)/, 's');
     if (Object.prototype.hasOwnProperty.call(paths, legacy)) return legacy;
     return Object.keys(paths).find(function (id) { return paths[id] === location.pathname; }) || 'hero';
   }
@@ -64,7 +67,7 @@
     if (window.loadBundledScene) return Promise.resolve().then(window.loadBundledScene);
     return new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'booth3d.js';
+      script.src = 'stand3d.js';
       script.onload = resolve;
       script.onerror = function () { reject(new Error('Gagal memuat denah 3D')); };
       document.head.appendChild(script);
@@ -80,7 +83,7 @@
       if (!sceneDialog.open || sceneReady) return;
       init3d();
       sceneReady = true;
-      if (ctl && S.booth) ctl.select(S.booth);
+      if (ctl && S.stand) ctl.select(S.stand);
     } catch (error) {
       sceneScripts = null;
       showFallback();
@@ -95,12 +98,12 @@
       document.documentElement.classList.add('scene-open');
     }
     if (!sceneReady && $('#sceneLoading').hidden) prepareScene();
-    if (!S.booth && !boothById(currentRoute().toUpperCase())) updateURL('denah');
+    if (!S.stand && !standById(currentRoute().toUpperCase())) updateURL('denah');
   }
   function closeScene() { if (sceneDialog.open) sceneDialog.close(); }
   sceneDialog.addEventListener('close', function () {
     document.documentElement.classList.remove('scene-open');
-    if (!sceneDialog.open && S.booth) exitBooth(true);
+    if (!sceneDialog.open && S.stand) exitStand(true);
     if (!sceneDialog.open && currentRoute() === 'denah') updateURL(S.route);
     if (!sceneDialog.open && ctl) ctl.reset();
   });
@@ -118,33 +121,33 @@
 
   var motion = matchMedia('(prefers-reduced-motion: reduce)');
   function renderRail() {
-    $('#rail').innerHTML = BOOTHS.map(function (b) {
-      return '<button class="rchip" style="' + boothStyle(b) + '" data-act="booth" data-id="' + b.id + '" aria-label="Booth ' + b.id.slice(1) + '">' + b.id.slice(1) + '</button>';
+    $('#rail').innerHTML = STANDS.map(function (b) {
+      return '<button class="rchip" style="' + standStyle(b) + '" data-act="stand" data-id="' + b.id + '" aria-label="Stand ' + b.id.slice(1) + '">' + b.id.slice(1) + '</button>';
     }).join('');
   }
  
-  // ---------- isi panel booth ----------
-  function boothPanel(b) {
-    var idx = boothIdx(b.id);
+  // ---------- isi panel stand ----------
+  function standPanel(b) {
+    var idx = standIdx(b.id);
     var majors = b.majors.map(function (major) {
       return '<li>' + esc(major) + '</li>';
     }).join('');
-    return '<div class="bp-top"><span class="bp-id">Booth ' + pad(idx + 1) + '</span><span class="bp-cnt">' + (idx + 1) + ' / ' + BOOTHS.length + '</span><button class="bp-x" data-act="exit">Keluar booth</button></div>' +
+    return '<div class="bp-top"><span class="bp-id">Stand ' + pad(idx + 1) + '</span><button class="bp-x" data-act="exit">Keluar stand</button></div>' +
       '<div class="bp-name">' + esc(b.name) + '</div>' +
       '<div class="bp-sec"><div class="bp-lbl">Jurusan</div><ul class="bp-majors">' + majors + '</ul></div>' +
       '<div class="bp-nav"><button data-act="navb" data-d="-1">‹ Sebelumnya</button><button data-act="navb" data-d="1">Berikutnya ›</button></div>';
   }
 
-  // ---------- pilih / keluar booth ----------
-  function selectBooth(id, fromCtl) {
-    var b = boothById(id); if (!b) return;
+  // ---------- pilih / keluar stand ----------
+  function selectStand(id, fromCtl) {
+    var b = standById(id); if (!b) return;
     openScene();
-    S.booth = b.id;
-    hero.classList.add('in-booth');
+    S.stand = b.id;
+    hero.classList.add('in-stand');
     panel.style.setProperty('--c', b.color);
     panel.style.setProperty('--ink', b.ink);
     var previous = panel.contains(document.activeElement) ? document.activeElement : null;
-    panel.innerHTML = boothPanel(b); panel.classList.add('show'); panel.scrollTop = 0;
+    panel.innerHTML = standPanel(b); panel.classList.add('show'); panel.scrollTop = 0;
     if (previous) {
       var selector = previous.dataset.d ? '.bp-nav [data-d="' + previous.dataset.d + '"]' : '.bp-x';
       $(selector, panel).focus();
@@ -154,25 +157,25 @@
     syncUI();
     updateURL(b.id.toLowerCase());
   }
-  function exitBooth(fromCtl) {
+  function exitStand(fromCtl) {
     if (sceneDialog.open && panel.contains(document.activeElement)) {
       $('.scene-close').focus({preventScroll:true});
     }
-    S.booth = null; syncUI();
-    hero.classList.remove('in-booth'); panel.classList.remove('show');
+    S.stand = null; syncUI();
+    hero.classList.remove('in-stand'); panel.classList.remove('show');
     if (ctl && !fromCtl) ctl.select(null);
-    if (boothById(currentRoute().toUpperCase())) updateURL(sceneDialog.open ? 'denah' : S.route);
+    if (standById(currentRoute().toUpperCase())) updateURL(sceneDialog.open ? 'denah' : S.route);
   }
-  function navBooth(d) {
-    var i = boothIdx(S.booth), n = BOOTHS.length;
+  function navStand(d) {
+    var i = standIdx(S.stand), n = STANDS.length;
     i = i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n;
-    openScene(); selectBooth(BOOTHS[i].id);
+    openScene(); selectStand(STANDS[i].id);
   }
  
   // ---------- sinkron tampilan ----------
   function syncUI() {
-    $$('.rchip').forEach(function (c) { c.classList.toggle('on', c.dataset.id === S.booth); });
-    $$('.tile').forEach(function (c) { c.classList.toggle('on', c.dataset.id === S.booth); });
+    $$('.rchip').forEach(function (c) { c.classList.toggle('on', c.dataset.id === S.stand); });
+    $$('.tile').forEach(function (c) { c.classList.toggle('on', c.dataset.id === S.stand); });
   }
   // ---------- inisialisasi 3D ----------
   function showFallback() {
@@ -183,11 +186,11 @@
   function init3d() {
     var host = $('#hero3d');
     try {
-      if (!window.Expo3D) throw new Error('booth3d.js tidak termuat');
+      if (!window.Expo3D) throw new Error('stand3d.js tidak termuat');
       ctl = window.Expo3D.init({
         container: host,
-        booths: BOOTHS,
-        onSelect: function (id) { if (id) selectBooth(id, true); else exitBooth(true); }
+        stands: STANDS,
+        onSelect: function (id) { if (id) selectStand(id, true); else exitStand(true); }
       });
     } catch (e) {
       showFallback();
@@ -237,16 +240,16 @@
   }
  
   // ============================================================
-  // DAFTAR BOOTH
+  // DAFTAR STAND
   // ============================================================
   function renderTiles() {
-    $('#boothTiles').innerHTML = BOOTHS.map(function (b, index) {
+    $('#standTiles').innerHTML = STANDS.map(function (b, index) {
       var preview = b.majors.slice(0, 3).map(function (major) {
         return '<span>' + esc(major) + '</span>';
       }).join('');
       var more = b.majors.length - 3;
-      return '<button class="tile' + (S.booth === b.id ? ' on' : '') + '" style="' + boothStyle(b) + '" data-act="booth" data-id="' + b.id + '" aria-haspopup="dialog">' +
-        '<div class="tile-art"><b>BOOTH ' + pad(index + 1) + '</b></div>' +
+      return '<button class="tile' + (S.stand === b.id ? ' on' : '') + '" style="' + standStyle(b) + '" data-act="stand" data-id="' + b.id + '" aria-haspopup="dialog">' +
+        '<div class="tile-art"><b>STAND ' + pad(index + 1) + '</b></div>' +
         '<h2>' + esc(b.name) + '</h2><p class="tile-majors">' + preview + '</p>' +
         (more > 0 ? '<span class="tile-more">+' + more + ' jurusan lainnya</span>' : '') + '</button>';
     }).join('');
@@ -266,9 +269,9 @@
       var ranked = FAC.map(function (f) { return { f: f, s: qz.score[f.id] || 0 }; }).sort(function (a, b) { return b.s - a.s; }).slice(0, 3);
       el.innerHTML = '<h3 class="q-step" tabindex="-1">Hasil kuismu</h3><div class="q-res-head">Tiga bidang ini paling sesuai dengan jawabanmu.</div>' +
         '<div class="q-res">' + ranked.map(function (r, i) {
-          var booth = BOOTHS.find(function (b) { return b.faculties.indexOf(r.f.id) >= 0; });
-          var destination = booth ? 'Lihat booth ' + esc(booth.id) : 'Lihat semua booth';
-          return '<button class="q-card" style="--c:' + r.f.color + '" data-act="' + (booth ? 'booth' : 'lineup') + '" data-id="' + (booth ? booth.id : '') + '"><div class="q-rank">#' + (i + 1) + ' COCOK</div><div class="q-icon">' + r.f.icon + '</div><div class="q-name">' + esc(r.f.name) + '</div><div class="q-sub">' + r.s + ' dari ' + total + ' jawaban nyambung</div><span class="q-destination">' + destination + '</span></button>';
+          var stand = STANDS.find(function (b) { return b.faculties.indexOf(r.f.id) >= 0; });
+          var destination = stand ? 'Lihat stand ' + esc(stand.id.slice(1)) : 'Lihat semua stand';
+          return '<button class="q-card" style="--c:' + r.f.color + '" data-act="' + (stand ? 'stand' : 'lineup') + '" data-id="' + (stand ? stand.id : '') + '"><div class="q-rank">#' + (i + 1) + ' COCOK</div><div class="q-icon">' + r.f.icon + '</div><div class="q-name">' + esc(r.f.name) + '</div><div class="q-sub">' + r.s + ' dari ' + total + ' jawaban nyambung</div><span class="q-destination">' + destination + '</span></button>';
         }).join('') + '</div><button class="btn ghost" data-act="qstart">↻ Ulangi Kuis</button>';
       $('h3', el).focus();
       return;
@@ -304,12 +307,12 @@
     if (!b) { if (e.target.closest('#lightbox')) closePhoto(); return; }
     var a = b.dataset.act || b.dataset.go, id = b.dataset.id;
     switch (a) {
-      case 'lineup': navigate('booths'); break;
-      case 'booth': selectBooth(id); break;
-      case 'exit': exitBooth(); break;
-      case 'navb': navBooth(+b.dataset.d); break;
+      case 'lineup': navigate('stands'); break;
+      case 'stand': selectStand(id); break;
+      case 'exit': exitStand(); break;
+      case 'navb': navStand(+b.dataset.d); break;
       case 'gohero': openScene(); break;
-      case 'overview': exitBooth(); break;
+      case 'overview': exitStand(); break;
       case 'close-scene': closeScene(); break;
       case 'share': share(); break;
       case 'qstart': qz.i = 0; qz.score = {}; renderQuiz(); break;
@@ -319,13 +322,13 @@
   });
   $('#ctrls').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b || !ctl) return;
-    if (b.dataset.k === 'in') ctl.zoom(0.8); else if (b.dataset.k === 'out') ctl.zoom(1.25); else exitBooth();
+    if (b.dataset.k === 'in') ctl.zoom(0.8); else if (b.dataset.k === 'out') ctl.zoom(1.25); else exitStand();
   });
   document.addEventListener('keydown', function (e) {
     if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
     if (e.key === 'Escape') { closePhoto(); }
-    else if (S.booth && sceneDialog.open) {
-      if (e.key === 'ArrowRight') navBooth(1); else if (e.key === 'ArrowLeft') navBooth(-1);
+    else if (S.stand && sceneDialog.open) {
+      if (e.key === 'ArrowRight') navStand(1); else if (e.key === 'ArrowLeft') navStand(-1);
     }
   });
  
@@ -444,7 +447,16 @@
   renderHero(); renderRail(); renderInfo();
   renderTiles();
   renderQuiz();
-  $('#footLinks').innerHTML = (CFG.socials || []).filter(function (s) { return s.url; }).map(function (s) { return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.label) + ' · ' + esc(s.handle) + '</a>'; }).join('');
+  var socials = (CFG.socials || []).filter(function (s) { return s.url; });
+  $('.foot-social').hidden = !socials.length;
+  $('#footLinks').innerHTML = socials.map(function (s) {
+    var label = esc(s.label + ' ' + s.handle);
+    var icon = s.label.toLowerCase();
+    var content = ['instagram', 'tiktok'].includes(icon)
+      ? '<svg width="28" height="28" aria-hidden="true"><use href="#i-' + icon + '"/></svg>'
+      : esc(s.label);
+    return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '" title="' + label + '">' + content + '</a>';
+  }).join('');
   setupReveal();
   tick();
   if (!$('#count').hidden) setInterval(tick, 1000);
@@ -503,17 +515,17 @@
   });
   function renderRoute(id) {
     if ($('#campusDialog').open) $('#campusDialog').close();
-    if (id === 'denah') { showPage('booths'); if (S.booth) exitBooth(); openScene(); return; }
-    if (id==='kuis' || id==='kampus' || id==='expo-hunt') {
+    if (id === 'denah') { showPage('stands'); if (S.stand) exitStand(); openScene(); return; }
+    if (id==='kuis' || id==='kampus' || id==='campus-hunt') {
       closeScene();
       if(initialPage || S.route!=='hero') showPage('hero');
       $('#'+id).scrollIntoView({behavior:motion.matches?'instant':'smooth'});
       return;
     }
-    var booth = boothById(id.toUpperCase());
-    if (booth) {
-      showPage('booths');
-      selectBooth(booth.id);
+    var stand = standById(id.toUpperCase());
+    if (stand) {
+      showPage('stands');
+      selectStand(stand.id);
       return;
     }
     closeScene();

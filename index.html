@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>CAMPEX ’27 · Campus Expo</title>
-<meta name="description" content="Campus Expo ’27. Kenali jurusan kuliah, temui alumni, dan jelajahi 12 booth dalam denah 3D.">
+<meta name="description" content="Campus Expo ’27. Kenali jurusan kuliah, temui alumni, dan jelajahi 12 stand dalam denah 3D.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="assets/icon.svg">
 <link rel="preload" as="font" href="assets/DM-Sans900.woff" type="font/woff" crossorigin>
@@ -30,6 +30,16 @@
 <symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l6 5 4-8 4 8 6-5-3 13H5zm3 15h14v2H5z"/></symbol>
   <symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3.5 7.3 12 12l8.5-4.7M12 12v9"/></g></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></g></symbol>
+  <symbol id="i-instagram" viewBox="0 0 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="2.1">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/>
+      <circle cx="12" cy="12" r="4.4"/>
+    </g>
+    <circle cx="17.8" cy="6.3" r="1.3" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-tiktok" viewBox="0 0 24 24">
+    <path fill="currentColor" d="M13.4 2h3.4c.2 3 1.9 4.9 5.1 5.2v3.5a9 9 0 0 1-5.1-1.6v6.3a6.9 6.9 0 1 1-8.1-6.8q.9-.15 1.9-.05v3.65a3.35 3.35 0 1 0 2.8 3.2Z"/>
+  </symbol>
 </svg>
  
 <dialog class="welcome" id="welcome" aria-label="Pembuka Campus Expo ’27" autofocus>
@@ -47,7 +57,7 @@
   <nav class="nav-links" id="navLinks" aria-label="Menu utama">
     <span id="navPill" aria-hidden="true"></span>
     <a href="/" data-route="hero" class="on" aria-current="page">Beranda</a>
-    <a href="/booth" data-route="booths">Lineup Booth</a>
+    <a href="/stand" data-route="stands">Lineup Stand</a>
     <a href="/dream" data-route="dream" lang="en">Dream</a>
     <a href="/panitia" data-route="panitia">Panitia</a>
     <a href="/info" data-route="info">Info Acara</a>
@@ -154,17 +164,17 @@
  
 
  
-<!-- ===================== DAFTAR BOOTH ===================== -->
-<section class="sec" id="booths" data-page="booths" hidden>
+<!-- ===================== DAFTAR STAND ===================== -->
+<section class="sec" id="stands" data-page="stands" hidden>
   <div class="sky" aria-hidden="true"></div>
   <div class="wrap">
     <div class="sec-head rv">
-      <h1>Lineup booth</h1>
+      <h1>Lineup Stand</h1>
       <button class="btn" data-act="gohero" aria-haspopup="dialog" aria-controls="sceneDialog">
         <svg class="ui-icon" aria-hidden="true"><use href="#i-cube"/></svg>Denah 3D
       </button>
     </div>
-    <div class="tiles" id="boothTiles"></div>
+    <div class="tiles" id="standTiles"></div>
   </div>
 </section>
  
@@ -178,7 +188,7 @@
   <div class="quiz-land" aria-hidden="true"><img class="valley" src="assets/valley.svg" alt="" draggable="false"><img class="meadow" src="assets/meadow.svg" alt="" draggable="false"><img class="fawn" src="assets/fawn.svg" alt="" draggable="false"></div>
 </section>
  
-<section class="sec" id="expo-hunt" data-page="hero" aria-labelledby="huntTitle">
+<section class="sec" id="campus-hunt" data-page="hero" aria-labelledby="huntTitle">
   <div class="sky" aria-hidden="true"></div>
   <svg class="hunt-path hunt-start" aria-hidden="true" viewBox="0 0 330 155" fill="none">
     <path d="M-8 139C68 153 135 84 112 59S58 93 121 106S193 56 265 70" stroke="#8273c7" stroke-width="3.5" stroke-dasharray="6 11" stroke-linecap="round"/>
@@ -187,13 +197,13 @@
     <circle cx="277" cy="29" r="9" fill="white" stroke="#392857" stroke-width="3.5"/>
   </svg>
   <div class="wrap rv">
-    <div class="sec-head"><h2 id="huntTitle">Expo <span>Hunt</span></h2></div>
-    <p>Minta kode 5 digit dari penjaga booth yang kamu kunjungi. Pilih kelasmu di Expo Hunt, lalu tukarkan kode untuk mengumpulkan poin.</p>
+    <div class="sec-head"><h2 id="huntTitle">Campus <span>Hunt</span></h2></div>
+    <p>Minta kode 5 digit dari penjaga stand yang kamu kunjungi. Pilih kelasmu di Campus Hunt, lalu tukarkan kode untuk mengumpulkan poin.</p>
     <a class="btn" href="https://expohunt-beta.vercel.app/" target="_blank" rel="noopener noreferrer">
       <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/>
       </svg>
-      Buka Expo Hunt<span class="visually-hidden"> di tab baru</span>
+      Buka Campus Hunt<span class="visually-hidden"> di tab baru</span>
     </a>
   </div>
   <svg class="hunt-path hunt-end" aria-hidden="true" viewBox="0 0 330 155" fill="none">
@@ -219,19 +229,19 @@
       </details>
       <details>
         <summary>Kalau belum tahu mau ambil jurusan apa, mulai dari mana?</summary>
-        <p>Coba <a href="/kuis" data-route="kuis">Kuis Jurusan</a>. Pilih jawaban yang paling sesuai dengan minatmu, lalu gunakan tiga bidang yang muncul sebagai titik awal untuk memilih booth.</p>
+        <p>Coba <a href="/kuis" data-route="kuis">Kuis Jurusan</a>. Pilih jawaban yang paling sesuai dengan minatmu, lalu gunakan tiga bidang yang muncul sebagai titik awal untuk memilih stand.</p>
       </details>
       <details>
-        <summary>Bagaimana cara menemukan booth jurusanku?</summary>
-        <p>Buka <a href="/booth" data-route="booths">Lineup Booth</a> dan pilih kartu untuk melihat daftar lengkap jurusan. Di <a href="/denah" data-route="denah">Denah 3D</a>, ketuk nomor booth untuk melihat posisinya dari dekat.</p>
+        <summary>Bagaimana cara menemukan stand jurusanku?</summary>
+        <p>Buka <a href="/stand" data-route="stands">Lineup Stand</a> dan pilih kartu untuk melihat daftar lengkap jurusan. Di <a href="/denah" data-route="denah">Denah 3D</a>, ketuk nomor stand untuk melihat posisinya dari dekat.</p>
       </details>
       <details>
         <summary>Apa yang bisa aku tanyakan ke alumni?</summary>
-        <p>Coba tanya seperti apa tugas semester pertama, berapa biaya praktikum, atau apa yang paling mengejutkan saat mulai kuliah. Kalau sedang membandingkan dua jurusan, ajukan pertanyaan yang sama di kedua booth.</p>
+        <p>Coba tanya seperti apa tugas semester pertama, berapa biaya praktikum, atau apa yang paling mengejutkan saat mulai kuliah. Kalau sedang membandingkan dua jurusan, ajukan pertanyaan yang sama di kedua stand.</p>
       </details>
       <details>
-        <summary>Bagaimana cara mengumpulkan poin Expo Hunt?</summary>
-        <p>Minta kode 5 digit dari penjaga booth yang kamu kunjungi. Buka <a href="/expo-hunt" data-route="expo-hunt">Expo Hunt</a>, pilih kelasmu, lalu tukarkan kodenya.</p>
+        <summary>Bagaimana cara mengumpulkan poin Campus Hunt?</summary>
+        <p>Minta kode 5 digit dari penjaga stand yang kamu kunjungi. Buka <a href="/campus-hunt" data-route="campus-hunt">Campus Hunt</a>, pilih kelasmu, lalu tukarkan kodenya.</p>
       </details>
     </div>
   </div>
@@ -314,16 +324,30 @@
  
 <footer class="foot">
   <div class="wrap foot-in">
-    <b><img class="deer" width="20" height="33" src="assets/icon.svg" alt="">Campus Expo 2027</b>
-    <div class="foot-links" id="footLinks"></div>
+    <div class="foot-brand">
+      <a class="wordmark" href="/" data-route="hero" aria-label="Campus Expo 2027, Beranda">
+        <img class="deer" width="26" height="42" src="assets/icon.svg" alt="">
+        <span>CAMPEX<span class="brand-year">’27</span></span>
+      </a>
+      <p lang="en">Blend Your Passion, Find Your Campus</p>
+    </div>
+    <nav class="foot-nav" aria-label="Tautan cepat">
+      <a href="/stand" data-route="stands">Lineup Stand</a>
+      <a href="/denah" data-route="denah">Denah 3D</a>
+      <a href="/campus-hunt" data-route="campus-hunt">Campus Hunt</a>
+    </nav>
+    <div class="foot-social">
+      <h2>Ikuti CAMPEX</h2>
+      <div class="foot-links" id="footLinks"></div>
+    </div>
   </div>
 </footer>
  
 <dialog class="scene-dialog" id="sceneDialog" aria-label="Denah 3D Campus Expo"><section class="hero" id="scene">
-  <div class="hero-3d" id="hero3d" role="group" aria-label="Denah 3D booth Campus Expo"></div>
+  <div class="hero-3d" id="hero3d" role="group" aria-label="Denah 3D stand Campus Expo"></div>
   <span id="sceneLoading" role="status" aria-label="Memuat denah 3D" hidden></span>
   <div class="hero-fallback" id="heroFallback" hidden>
-    <div id="rail" aria-label="Pilih booth"></div>
+    <div id="rail" aria-label="Pilih stand"></div>
   </div>
  
   <header class="scene-heading"><button class="scene-close" data-act="close-scene" autofocus aria-label="Tutup denah 3D"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:auto"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header>

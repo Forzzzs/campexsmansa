@@ -1,13 +1,30 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "trailingSlash": false,
-  "rewrites": [
+  "redirects": [
     {
       "source": "/booth",
-      "destination": "/index.html"
+      "destination": "/stand",
+      "permanent": true
     },
     {
       "source": "/booth-:number([1-9]|1[0-2])",
+      "destination": "/stand-:number",
+      "permanent": true
+    },
+    {
+      "source": "/expo-hunt",
+      "destination": "/campus-hunt",
+      "permanent": true
+    }
+  ],
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/stand",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/stand-:number([1-9]|1[0-2])",
       "destination": "/index.html"
     },
     {
@@ -39,7 +56,7 @@
       "destination": "/index.html"
     },
     {
-      "source": "/expo-hunt",
+      "source": "/campus-hunt",
       "destination": "/index.html"
     }
   ],

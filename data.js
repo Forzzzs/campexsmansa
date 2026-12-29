@@ -121,28 +121,28 @@ window.EXPO = (function () {
     ]
   };
 
-  // ---------- Booth ----------
+  // ---------- Stand ----------
   // Dari sisi aula: kiri 1–6, kanan 12–7.
-  function booth(number, name, color, faculties, majors) {
+  function stand(number, name, color, faculties, majors) {
     return {
-      id: 'B' + number, name: name, color: color, majors: majors, faculties: faculties,
+      id: 'S' + number, name: name, color: color, majors: majors, faculties: faculties,
       side: number <= 6 ? 'left' : 'right',
       row: number <= 6 ? 6 - number : number - 7
     };
   }
-  var BOOTHS = [
-    booth(1, 'Kesehatan', '#9be485', ['01'], [
+  var STANDS = [
+    stand(1, 'Kesehatan', '#9be485', ['01'], [
       'S1 Kedokteran',
       'S1 Kedokteran Gigi',
       'S1 Kedokteran Hewan'
     ]),
-    booth(2, 'Kesehatan', '#803dc8', ['01'], [
+    stand(2, 'Kesehatan', '#803dc8', ['01'], [
       'S1 Kesehatan Masyarakat',
       'S1 Gizi',
       'D4 Keselamatan dan Kesehatan Kerja',
       'S1 Keselamatan dan Kesehatan Kerja'
     ]),
-    booth(3, 'Kesehatan', '#81d4ff', ['01'], [
+    stand(3, 'Kesehatan', '#81d4ff', ['01'], [
       'D3 Keperawatan',
       'D4 Keperawatan',
       'S1 Keperawatan',
@@ -151,7 +151,7 @@ window.EXPO = (function () {
       'D3 Rekam Medis dan Informasi Kesehatan',
       'S1 Farmasi'
     ]),
-    booth(4, 'Soshum', '#d6dbe2', ['04'], [
+    stand(4, 'Soshum', '#d6dbe2', ['04'], [
       'S1 Bisnis',
       'S1 Bisnis Digital',
       'S1 Ekonomi',
@@ -166,7 +166,7 @@ window.EXPO = (function () {
       'D4 Manajemen Pemasaran',
       'D4 Manajemen Perkantoran Digital'
     ]),
-    booth(5, 'Soshum', '#ff8b2b', ['08'], [
+    stand(5, 'Soshum', '#ff8b2b', ['08'], [
       'D3 Administrasi Bisnis',
       'S1 Administrasi Publik',
       'S1 Hukum',
@@ -177,7 +177,7 @@ window.EXPO = (function () {
       'S1 Ilmu Politik',
       'S1 Sosiologi'
     ]),
-    booth(6, 'Soshum', '#ff91be', ['07'], [
+    stand(6, 'Soshum', '#ff91be', ['07'], [
       'S1 Ilmu Informasi dan Perpustakaan',
       'S1 Psikologi',
       'D4 Kearsipan dan Informasi Digital',
@@ -187,7 +187,7 @@ window.EXPO = (function () {
       'D4 Akuntansi Bisnis Digital',
       'D3 Perpajakan'
     ]),
-    booth(7, 'FMIPA, Pendidikan, Sastra & Budaya', '#905534', ['05'], [
+    stand(7, 'FMIPA, Pendidikan, Sastra & Budaya', '#905534', ['05'], [
       'S1 Statistika',
       'D4 Statistika Bisnis',
       'S1 Aktuaria',
@@ -202,7 +202,7 @@ window.EXPO = (function () {
       'S1 Biologi',
       'S1 Pendidikan Biologi'
     ]),
-    booth(8, 'FMIPA, Pendidikan, Sastra & Budaya', '#126444', ['06', '09', '10'], [
+    stand(8, 'FMIPA, Pendidikan, Sastra & Budaya', '#126444', ['06', '09', '10'], [
       'S1 Bimbingan dan Konseling',
       'S1 Pendidikan Bahasa Jepang',
       'S1 Pendidikan Guru Sekolah Dasar',
@@ -223,7 +223,7 @@ window.EXPO = (function () {
       'D3 Produksi Tanaman Perkebunan',
       'S1 Proteksi Tanaman'
     ]),
-    booth(9, 'Teknik', '#183983', ['02'], [
+    stand(9, 'Teknik', '#183983', ['02'], [
       'S1 Teknik Kimia',
       'S1 Teknik Industri',
       'FTI-SP',
@@ -235,7 +235,7 @@ window.EXPO = (function () {
       'S1 Teknik Biomedis',
       'S1 Teknik Fisika'
     ]),
-    booth(10, 'Teknik', '#d62030', ['02'], [
+    stand(10, 'Teknik', '#d62030', ['02'], [
       'S1 Teknik Mesin',
       'S1 Teknik Elektro',
       'D4 Teknik Mesin',
@@ -249,7 +249,7 @@ window.EXPO = (function () {
       'D4 Teknologi Rekayasa Instrumentasi',
       'D4 Teknologi Rekayasa Instrumentasi dan Kontrol'
     ]),
-    booth(11, 'Teknik', '#484e5a', ['02'], [
+    stand(11, 'Teknik', '#484e5a', ['02'], [
       'S1 Teknik Sipil',
       'S1 Teknik Geomatika',
       'S1 Perencanaan Wilayah dan Kota',
@@ -273,7 +273,7 @@ window.EXPO = (function () {
       'D4 Transportasi',
       'D4 Teknik Permesinan Kapal'
     ]),
-    booth(12, 'Teknik', '#ffdc29', ['03'], [
+    stand(12, 'Teknik', '#ffdc29', ['03'], [
       'S1 Teknik Informatika',
       'S1 Rekayasa Perangkat Lunak',
       'S1 Sistem Informasi',
@@ -285,5 +285,5 @@ window.EXPO = (function () {
     ])
   ];
 
-  return { CONFIG: CONFIG, FACULTIES: FACULTIES, QUIZ: QUIZ, COMMITTEE: COMMITTEE, BOOTHS: BOOTHS };
+  return { CONFIG: CONFIG, FACULTIES: FACULTIES, QUIZ: QUIZ, COMMITTEE: COMMITTEE, STANDS: STANDS };
 })();

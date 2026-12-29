@@ -2,7 +2,7 @@
 // ============================================================
 // CAMPUS EXPO — DENAH 3D v3 (WebGL murni, tanpa library)
 // Dua deret tenda mengapit lapangan, di antara dua gedung sekolah.
-// Klik tenda untuk melihat detail booth.
+// Klik tenda untuk melihat detail stand.
 // ============================================================
 (function () {
   'use strict';
@@ -142,15 +142,15 @@
   var RTH_X = -18.1;
   var RTH_STANDS = [
     { name: 'Collab', z: -5.55, icon: '<circle cx="8" cy="8" r="3"/><path d="M2 20v-2a6 6 0 0 1 12 0v2M15 5a3 3 0 0 1 0 6m2 2a6 6 0 0 1 5 6v1"/>' },
-    { name: 'Photo Booth', z: 5.55, icon: '<rect x="2" y="7" width="20" height="14" rx="3"/><path d="m7 7 2-4h6l2 4"/><circle cx="12" cy="14" r="4"/>' }
+    { name: 'Stand Foto', z: 5.55, icon: '<rect x="2" y="7" width="20" height="14" rx="3"/><path d="m7 7 2-4h6l2 4"/><circle cx="12" cy="14" r="4"/>' }
   ];
-  // Tiga untai membentang di atas dua baris booth.
+  // Tiga untai membentang di atas dua baris stand.
   var FIRST_ROW = -8.35, ROW_SPACING = 3.85;
   var STRANDS = [.5, 2.5, 4.5].map(function (i) { return FIRST_ROW + ROW_SPACING * i; }), WX = 14.7;
   var LAMPS = STRANDS.flatMap(function (z) { return [[-14.4,z],[14.4,z]]; });
-  var SLOTS = window.EXPO.BOOTHS.map(function (booth) {
-    var right = booth.side === 'right';
-    return { x: right ? 12.7 : -12.7, z: FIRST_ROW + booth.row * ROW_SPACING, r: right ? -Math.PI / 2 : Math.PI / 2 };
+  var SLOTS = window.EXPO.STANDS.map(function (stand) {
+    var right = stand.side === 'right';
+    return { x: right ? 12.7 : -12.7, z: FIRST_ROW + stand.row * ROW_SPACING, r: right ? -Math.PI / 2 : Math.PI / 2 };
   });
   var SPONSORS = [[-5.95,-11.55],[5.95,-11.55],[-5.95,11.25],[5.95,11.25]];
 
@@ -438,14 +438,14 @@
     var b = new Builder(), w = TENT.w, d = TENT.d, h = TENT.h, pts = [];
     var accDark = shade(col, 0.55), mat = shade(col, 0.4), cloth = hex('#e9ecf0'), skin = hex('#c9a58a');
     b.xf(tx, tz, rot);
-    b.box(0, 0.04, 0, w - 0.1, 0.05, d - 0.1, mat);                                  // karpet warna booth
+    b.box(0, 0.04, 0, w - 0.1, 0.05, d - 0.1, mat);                                  // karpet warna stand
     b.box(0, h / 2, -d / 2 + 0.04, w, h, 0.08, C.tentWall);                          // dinding belakang
     b.box(-w / 2 + 0.04, h / 2, 0, 0.08, h, d, shade(C.tentWall, 0.93));             // dinding kiri
     b.box(w / 2 - 0.04, h / 2, 0, 0.08, h, d, shade(C.tentWall, 0.93));              // dinding kanan
     b.box(-w / 2 + 0.07, h / 2, d / 2 - 0.07, 0.12, h, 0.12, C.post);                // tiang depan
     b.box(w / 2 - 0.07, h / 2, d / 2 - 0.07, 0.12, h, 0.12, C.post);
     b.box(0, h - 0.2, d / 2 - 0.03, w - 0.1, 0.4, 0.06, C.valance);                  // lis depan
-    b.em = 1; b.box(0, h - 0.43, d / 2 - 0.01, w - 0.1, 0.07, 0.07, col); b.em = 0;  // strip LED warna booth
+    b.em = 1; b.box(0, h - 0.43, d / 2 - 0.01, w - 0.1, 0.07, 0.07, col); b.em = 0;  // strip LED warna stand
     b.box(0, 1.55, -d / 2 + 0.1, w * 0.62, 1.05, 0.03, accDark);                     // banner belakang
     b.em = 0.8;
     b.box(0, 1.98, -d / 2 + 0.12, w * 0.62 - 0.2, 0.06, 0.02, tint(col, 1.3));
@@ -571,7 +571,7 @@
  
   // ---------- init ----------
   function init(opts) {
-    var box = opts.container, booths = opts.booths;
+    var box = opts.container, stands = opts.stands;
     var canvas = document.createElement('canvas');
     var gl = canvas.getContext('webgl', { antialias: true, alpha: false, powerPreference: 'high-performance' }) || canvas.getContext('experimental-webgl');
     if (!gl) throw new Error('WebGL tidak tersedia');
@@ -630,7 +630,7 @@
  
     var sky = mkBuf([-1, -1, 3, -1, -1, 3], 2);
     var stat = mkBatch(buildStatic()), blobs = mkBuf(buildBlobs(), 6);
-    var tents = booths.slice(0, SLOTS.length).map(function (bo, i) {
+    var tents = stands.slice(0, SLOTS.length).map(function (bo, i) {
       var s = SLOTS[i], col = hex(bo.color || '#6154c5'), t = buildTent(s.x, s.z, s.r, col);
       return { id: bo.id, name: bo.name, rot: s.r, color: col, hexColor: bo.color, ink: bo.ink, batch: mkBatch(t), pad: mkBatch(t.pad), pts: t.pts, min: t.min, max: t.max, c: t.c, glow: 0, glowT: 0, label: null };
     });
@@ -646,8 +646,8 @@
       l.style.setProperty('--c',t.hexColor);
       l.style.setProperty('--ink',t.ink);
       l.textContent = t.id.slice(1);
-      l.dataset.booth = t.id;
-      l.setAttribute('aria-label','Booth ' + l.textContent);
+      l.dataset.stand = t.id;
+      l.setAttribute('aria-label','Stand ' + l.textContent);
       l.addEventListener('click',function (e) {
         if (e.detail === 0) { select(t.id); opts.onSelect(t.id); }
       });
@@ -698,30 +698,30 @@
       gl.viewport(0, 0, canvas.width, canvas.height);
       var nd = homeDist(), atHome = Math.abs(goal.dist - HOME.dist) < 0.01 && !activeId;
       HOME.dist = nd; if (atHome) { goal.dist = nd; if (reduce || !lastFrame) cam.dist = nd; }
-      if (activeId) focusBooth(activeId);
+      if (activeId) focusStand(activeId);
       layoutShift();
     }
     function clampGoal() { goal.el = Math.max(0.16, Math.min(1.42, goal.el)); goal.dist = Math.max(4.5, Math.min(245, goal.dist)); }
-    function boothDist() { return wide() ? Math.max(9.8, 11.8 * H / W) : Math.max(20, 3.25 / (Math.tan(FOV / 2) * (W / H))); }
-    function focusBooth(id) {
+    function standDist() { return wide() ? Math.max(9.8, 11.8 * H / W) : Math.max(20, 3.25 / (Math.tan(FOV / 2) * (W / H))); }
+    function focusStand(id) {
       var t = tents.filter(function (x) { return x.id === id; })[0];
       if (!t) return;
       var az = t.rot, corner = Math.abs(t.c[2]) > 8;
-      // Arahkan kamera dari tengah lapangan agar atap sponsor tidak menutupi booth sudut.
+      // Arahkan kamera dari tengah lapangan agar atap sponsor tidak menutupi stand sudut.
       if (corner) az -= Math.sign(t.c[0] * t.c[2]) * 0.32;
       az += Math.round((cam.az - az) / (2 * Math.PI)) * 2 * Math.PI;
-      goal.az = az; goal.el = (wide() || corner) ? 0.17 : 0.345; goal.dist = boothDist(); goal.ty = 1.92; goal.tx = t.c[0]; goal.tz = t.c[2];
+      goal.az = az; goal.el = (wide() || corner) ? 0.17 : 0.345; goal.dist = standDist(); goal.ty = 1.92; goal.tx = t.c[0]; goal.tz = t.c[2];
       ease = 0.07; layoutShift();
     }
     function resetView() { Object.assign(goal, HOME); cam.az %= 2 * Math.PI; if (Math.abs(cam.az)>Math.PI) cam.az-=Math.sign(cam.az)*2*Math.PI; ease = 0.075; layoutShift(); }
     function select(id) {
       setHover(null);
       if (!id) { activeId = null; resetView(); return; }
-      activeId = id; focusBooth(id);
+      activeId = id; focusStand(id);
     }
     if ('ResizeObserver' in window) new ResizeObserver(resize).observe(box); else window.addEventListener('resize', resize);
     resize();
-    if (activeId) focusBooth(activeId);
+    if (activeId) focusStand(activeId);
  
     function updateMatrices() {
       var az = cam.az;
@@ -803,7 +803,7 @@
       gl.depthMask(false); gl.polygonOffset(-2, -2);
       gl.useProgram(PB); gl.uniformMatrix4fv(uB.uVP, false, vp); drawBlobs(blobs);
       gl.polygonOffset(1, 1);
-      // 3. alas penanda booth aktif/hover
+      // 3. alas penanda stand aktif/hover
       gl.useProgram(PS);
       tents.forEach(function (tt) {
         if (tt.glow < 0.02) return;
@@ -862,7 +862,7 @@
     box.addEventListener('pointerdown', function (e) {
       ptrs[e.pointerId] = { x: e.clientX, y: e.clientY, type: e.pointerType };
       pending = null;
-      downPt = { label: e.target.closest(".ex3-lab")?.dataset.booth }; moved = 0;
+      downPt = { label: e.target.closest(".ex3-lab")?.dataset.stand }; moved = 0;
       try { box.setPointerCapture(e.pointerId); } catch (er) {}
       box.classList.add('drag');
       var ids = Object.keys(ptrs);
@@ -871,7 +871,7 @@
     box.addEventListener('pointermove', function (e) {
       var p = ptrs[e.pointerId];
       if (!p) {
-        if (e.pointerType === 'mouse') { var q = rel(e), t = pick(q[0], q[1], e.target.closest(".ex3-lab")?.dataset.booth); setHover(t ? t.id : null); }
+        if (e.pointerType === 'mouse') { var q = rel(e), t = pick(q[0], q[1], e.target.closest(".ex3-lab")?.dataset.stand); setHover(t ? t.id : null); }
         return;
       }
       var dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
@@ -913,8 +913,7 @@
       select: select,
       resize: resize,
       zoom: function (f) { goal.dist *= f; clampGoal(); touch(); },
-      reset: function () { select(null); },
-      count: tents.length
+      reset: function () { select(null); }
     };
   }
  

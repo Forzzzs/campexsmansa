@@ -16,7 +16,7 @@ def single(source):
     for file in scripts:
         js=(src/file).read_text()
         if file=='app.js':
-            scene=(src/'booth3d.js').read_text()
+            scene=(src/'stand3d.js').read_text()
             js='window.loadBundledScene = function () {\n'+scene+'\n};\n'+js
             dream=(src/'dream.js').read_text().replace('<link rel="stylesheet" href="dream.css">', '<style>'+(src/'dream.css').read_text()+'</style>')
             js='window.loadBundledDream = function () {\n'+dream+'\n};\n'+js

@@ -151,7 +151,10 @@ async function api(req,res,q){
   json(res,{ok:true});
 }
 const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
-const rules=require('../vercel.json').rewrites.map(r=>[new RegExp('^'+r.source.replace(':number','')+'$'),r.destination]);
+const routes=require('../vercel.json');
+function routePattern(r){return new RegExp('^'+r.source.replace(':number','')+'$')}
+const rules=routes.rewrites.map(r=>[routePattern(r),r.destination]);
+const redirects=routes.redirects.map(r=>[routePattern(r),r.destination.replace(':number','$1')]);
 createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','same-origin');
@@ -163,6 +166,9 @@ createServer(async(req,res)=>{
     if(page==='/' )page='/index.html';
     if(page.endsWith('/')&&/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/.test(page)){
       res.writeHead(308,{Location:page.slice(0,-1)+u.search});return res.end();
+    }
+    for(const [pattern,target] of redirects)if(pattern.test(page)){
+      res.writeHead(308,{Location:page.replace(pattern,target)+u.search});return res.end();
     }
     for(const [pattern,target] of rules)if(pattern.test(page)){page=target;break}
     if(!/^\/(assets\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(page))fail(404,'Tidak ditemukan.');
