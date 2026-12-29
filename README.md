@@ -1,0 +1,62 @@
+# CAMPEX ’27 · Campus Expo
+
+[Campus Expo 2027 SMA Negeri 1 Gresik](https://campexsmansa.id) memuat denah booth 3D, direktori kampus, kuis jurusan, profil panitia, dan Dream Wall.
+
+## Menjalankan situs di komputer
+
+Gunakan Node.js 24 dan npm. Dari folder utama repo, jalankan perintah berikut.
+
+```sh
+npm ci --prefix server
+node server/start.cjs
+```
+
+Buka [Beranda](http://localhost:3000/), [Dream Wall](http://localhost:3000/dream), atau [Panel admin](http://localhost:3000/dream/admin).
+
+Server membuat database SQLite khusus Dream di `../dream-private`. Instalasi baru memiliki database kosong dan sandi acak sendiri. Simpan `Sandi-Dream.txt` di tempat pribadi. Setelah menyimpan sandi di pengelola kata sandi, Anda bisa mengeluarkan berkas itu dari direktori. Server memeriksa sandi dengan scrypt dan menggunakan cookie HttpOnly untuk sesi delapan jam. Logout atau memulai ulang server mengakhiri sesi. Server hanya menyajikan berkas web yang diizinkan dan tidak menyajikan direktori data.
+
+## Produksi
+
+Produksi di campexsmansa.id memakai Vercel Functions (`api/dreams.js`) dan Vercel Blob privat `campexsmansa-dream` di Singapura. Database pratinjau hanya digunakan oleh `server/start.cjs`. Dengan demikian, perubahan di pratinjau tidak memengaruhi data produksi. Pertahankan koneksi penyimpanan dan variabel produksi `BLOB_READ_WRITE_TOKEN` serta `DREAM_ADMIN_AUTH` ketika melakukan deployment berikutnya. Sandi admin produksi disimpan terpisah dari kode.
+
+## Versi offline
+
+Jalankan `python pack.py` untuk membuat `CAMPEX27.html`. Berkas ini berisi versi offline tanpa panel admin dan tanpa sinkronisasi. Kartu versi ini hanya tersimpan di browser setempat.
+
+## Interaksi
+
+- Saat beranda digulir, awan, bukit, dan pepohonan bergerak dengan kecepatan berbeda. Garis di bawah navigasi menunjukkan posisi gulir. Tulisan “Campus Expo” dan “SMA Negeri 1 Gresik” bergerak terus. Jika pengurangan gerakan aktif di perangkat, teks ditampilkan statis.
+- **Campus Showcase** menampilkan 46 kampus dalam dua baris. Pilih **Lihat semua kampus** untuk mencari nama atau singkatan. Animasi berhenti di luar layar dan saat daftar dibuka. Jika pengurangan gerakan diaktifkan, kedua baris dapat digeser secara manual.
+- **Dream** menampilkan Dream Wall. Ketuk Tulis Mimpi untuk membuat kartu. Foto boleh diambil dari kamera atau galeri. Foto dipotong di tengah dengan rasio 3:2 lalu dikompres hingga maksimal 960 × 640 piksel dan 120 KB. Versi mini di dinding maksimal 360 piksel dan 24 KB. Pengunjung dapat mendukung, menyaring berdasarkan kampus, atau mengunduh kartu PNG.
+- Di `/dream/admin`, masuk menggunakan sandi admin. Kartu yang dikirim langsung tampil. Cari berdasarkan nama, isi, atau kampus. Menyembunyikan kartu juga membatasi akses ke fotonya. Menghapus kartu menghapus foto dan dukungan. Salinan yang sudah diunduh pengunjung tetap berada di perangkat mereka.
+
+- Saat Beranda dibuka, kartu Exhibitor turun, berayun, lalu berpindah ke samping judul. Ketuk layar atau tekan Escape untuk masuk. Tautan langsung ke bagian lain dan mode pengurangan gerakan melewati pembuka.
+- Seret kartu Exhibitor dengan mouse atau jari lalu lepaskan. Klik, ketuk, atau tekan Enter untuk melihat QR Instagram @campexsmansa.
+- Pilih **Jelajahi Expo 3D**. Seret untuk memutar, gulir atau cubit untuk memperbesar. Pilih tenda atau nomor untuk membuka detail. Gunakan tombol di panel atau panah kiri dan kanan untuk berpindah booth. Tekan Escape untuk menutup denah.
+- Di menu **Panitia**, pilih tumpukan kartu untuk membuka satu divisi. Pilih kartu koordinator bertanda **KO**, tekan tombol tutup, atau gunakan Escape untuk kembali. Tombol suara di dekat judul mengaktifkan efek suara kartu. Pada layar pendek, gulir untuk melihat seluruh anggota.
+- Di ponsel, buka menu lalu tekan Tab untuk masuk ke daftar tautan. Escape mengembalikan fokus ke tombol menu.
+- **Lineup Booth** menyediakan kartu dan tombol **Denah 3D**. Jika WebGL tidak tersedia, pilih nomor booth untuk melihat detailnya.
+- Gunakan `/`, `/booth`, `/dream`, `/panitia`, `/info`, `/kampus`, `/kuis`, `/expo-hunt`, `/denah`, dan `/booth-1` sampai `/booth-12`. Tautan lama seperti `/#booths` dan `/#b3` tetap membuka halaman yang sama. File HTML offline memakai tautan dengan tanda pagar agar navigasi bisa berjalan tanpa server. Tautan media sosial memerlukan internet.
+
+## Penyesuaian
+
+- `data.js` memuat deskripsi, informasi acara, kuis, panitia, dan daftar booth. Tanggal, lokasi, kontak, nama, dan foto belum lengkap dalam ZIP.
+- Isi `CONFIG.date` dengan waktu WIB seperti `2027-01-15T08:00:00+07:00` untuk mengaktifkan hitung mundur. Jika teks tanggal di `CONFIG.info` masih “Segera diumumkan”, kartu tanggal akan memakai tanggal tersebut secara otomatis. Isi lokasi di `CONFIG.info`.
+- Isi `CONFIG.askUrl` dengan URL HTTPS resmi untuk mengaktifkan tautan **Tanya Panitia** di Info Acara. Saat kosong, pengunjung melihat keterangan bahwa kontak menyusul.
+- Bagian `COMMITTEE.divisions` di `data.js` berisi sembilan tumpukan. Angka `count` mencakup satu koordinator. Isi `head` untuk koordinator dan `members` untuk anggota sesuai urutan kartu. Setiap entri bisa berupa nama atau objek `{ name, photo }`. Gunakan jalur foto lokal seperti `assets/foto-01.webp`, lalu jalankan kembali `python pack.py` untuk memperbarui versi mandiri.
+- PNG asli di `assets/panitia-*.png` memuat nama contoh. Kolom `printed` menyimpan transkripsinya untuk pembaca layar. Nama yang diisi menutupi teks contoh pada kartu terkait. Kartu tanpa foto menampilkan tanda tanya. Keterangan nama contoh menghilang setelah semua nama di divisi itu terisi. Jika mengganti desain, gunakan rasio 661 × 1027 dan posisi bidang nama serta foto yang sama.
+- Animasi pembagian kartu, efek suara dan pengelolaan fokus berada di `panitia.js`. Tata letak dan warna ada di `panitia.css`.
+- Di denah awal, sisi kiri berurutan dari 6 ke 1 dan sisi kanan dari 7 ke 12, dibaca dari atas. Booth 1–3 Kesehatan berwarna kuning, 4–6 Soshum biru, 7–8 FMIPA, Pendidikan, Sastra & Budaya hijau, dan 9–12 Teknik merah. Empat stan sponsor berwarna abu-abu. Aula hijau dan gedung beratap merah menggunakan model awal. Lapangan biru memiliki marka putih, lingkaran tengah merah, dan busur kuning di kedua sisi.
+- `index.html` memuat dua sisi kartu termasuk QR. Jika akun Instagram berubah, perbarui assets/instagram.svg (QR), teks kartu, label di `lanyard.js`, dan tautan di `data.js`. `lanyard.html` mengarahkan pengunjung ke beranda.
+- `lanyard.js` dan `lanyard.css` mengatur ayunan dan rotasi perspektif kartu. Canvas menggambar dua sisi tali dari `assets/strap.webp` menuju satu pengait. Desain depan ada di SVG `.badge-print` di `index.html`. Jika mengganti kartu, sesuaikan juga label aksesibilitas di `index.html`.
+- `kampus.js` berisi nama dan singkatan kampus. Setiap nomor sesuai dengan posisi di `assets/kampus.webp`, berurutan dari kiri ke kanan dalam 8 kolom dan 6 baris. Masing-masing sel berukuran 140 × 140 piksel. Dua sel terakhir kosong. Daftar sumber gambar tersimpan di `SUMBER-KAMPUS.md`. Pertahankan urutan data dan gambar agar nama tetap cocok. Untuk tampilan, gunakan `kampus.css`.
+- `app.js` mengatur navigasi, kuis, dan panel booth. `meadow.css` mengatur tampilan bagian beranda, animasi perpindahan menu, dan lanskap. Berkas `skyline.svg`, `cloud.svg`, `valley.svg`, `grove.svg`, `meadow.svg`, `stag.svg` serta `fawn.svg` disimpan di folder `assets`. `booth3d.js` merender denah WebGL.
+- Jalankan `python pack.py` dengan Python 3.10 atau lebih baru untuk membuat ulang `CAMPEX27.html` yang menyertakan font, skrip, CSS, dan gambar lokal. Aturan dalam `vercel.json` memastikan setiap URL menu tetap bisa dibuka langsung dan dimuat ulang.
+
+## Sumber
+
+Desain kartu Exhibitor mengikuti materi panitia. Logo sekolah dan rusa memakai bagian kartu asli di `assets/panitia-WD.png`. Motif tali berasal dari `Lanyard CYMK pdf.pdf`.
+
+Data, tata letak dua baris dan gedung berasal dari CAMPEX27_Pemulihan.zip. Efek WebGL mengacu pada campexpurposes, booth3d.js, revisi 2ca699767db9fffcdc02d2e4162b70ff65f0627b. Interaksi kartu mengacu pada lanyard.mp4. Palet dan tekstur mengikuti referensi putih Campus Expo 2027.
+
+Konsep Meet the Crew, sembilan desain asli, jumlah kartu, dan efek suara berasal dari CAMPEX27_Panitia.zip. Ejaan Daily Organizer pada desain dan Daily Organization pada judul mengikuti berkas yang dikirim.

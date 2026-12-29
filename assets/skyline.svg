@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="mist" x2="0" y2="1">
+      <stop stop-color="#fefdff"/>
+      <stop offset=".8" stop-color="#f4f7ff"/>
+      <stop offset="1" stop-color="#f2edff"/>
+    </linearGradient>
+    <path id="rim" d="M0 0H1200V50C1183 50 1164 46 1153 36C1143 54 1113 58 1098 47C1085 80 1040 88 1018 68C1008 76 991 78 979 71C949 111 873 102 864 60C852 63 831 56 826 42C804 63 773 60 761 42C746 46 730 43 720 33C711 45 690 51 673 45C654 73 618 78 593 61C581 73 558 76 544 65C523 87 481 82 469 57C451 65 428 58 423 43C406 54 378 55 361 36C351 45 332 48 321 44C304 69 279 71 258 59C231 108 149 104 130 65C112 71 93 65 86 53C62 65 31 55 23 46Q12 50 0 50Z"/>
+  </defs>
+  <use href="#rim" transform="translate(0 12)" fill="#d4e4ff" opacity=".5"/>
+  <use href="#rim" transform="translate(0 7)" fill="url(#mist)"/>
+  <use href="#rim" fill="#fff"/>
+</svg>

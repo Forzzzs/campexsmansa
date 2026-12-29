@@ -1,0 +1,15 @@
+node_modules/
+.vercel/
+.env*
+*.log
+.DS_Store
+__pycache__/
+*.sqlite*
+*.db
+*.pem
+*.key
+dream-private/
+auth.json
+Sandi-Dream*.txt
+CAMPEX27.html
+pratinjau/

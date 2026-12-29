@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>CAMPEX ’27 · Campus Expo</title>
+<meta name="description" content="Campus Expo ’27. Kenali jurusan kuliah, temui alumni, dan jelajahi 12 booth dalam denah 3D.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="assets/icon.svg">
+<link rel="preload" as="font" href="assets/DM-Sans900.woff" type="font/woff" crossorigin>
+<link rel="preload" as="image" href="assets/panitia-WD.png">
+<link rel="preload" as="image" href="assets/strap.webp">
+<script>
+  var homePath = location.pathname === '/' || /\.html$/i.test(location.pathname);
+  if (homePath && (!location.hash || location.hash === '#hero') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('opening-pending');
+    setTimeout(function () { document.documentElement.classList.remove('opening-pending'); }, 5500);
+  }
+</script>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="campex.css">
+<link rel="stylesheet" href="lanyard.css">
+<link rel="stylesheet" href="meadow.css">
+<link rel="stylesheet" href="panitia.css">
+<link rel="stylesheet" href="kampus.css">
+</head>
+<body>
+<svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="users" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.2"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a6 5 0 0 1 6-5h2a6 5 0 0 1 6 5v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14.5q4 1.5 4 5.5"/></g></symbol>
+<symbol id="crown" viewBox="0 0 24 24"><path fill="currentColor" d="M2 5l6 5 4-8 4 8 6-5-3 13H5zm3 15h14v2H5z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7zM3.5 7.3 12 12l8.5-4.7M12 12v9"/></g></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></g></symbol>
+</svg>
+ 
+<dialog class="welcome" id="welcome" aria-label="Pembuka Campus Expo ’27" autofocus>
+  <div class="curtain" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="aura"></div>
+    <div class="welcome-name">Campus Expo <span>2027</span></div>
+  </div>
+</dialog>
+
+<!-- NAVIGASI ATAS -->
+<header class="nav" id="nav"><div class="nav-in">
+  <a class="wordmark" href="/" data-route="hero" aria-label="CAMPEX 27, Beranda"><img class="deer" width="26" height="42" src="assets/icon.svg" alt=""><span>CAMPEX<span class="brand-year">’27</span></span></a>
+  <button class="nav-burger" id="navBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  <nav class="nav-links" id="navLinks" aria-label="Menu utama">
+    <span id="navPill" aria-hidden="true"></span>
+    <a href="/" data-route="hero" class="on" aria-current="page">Beranda</a>
+    <a href="/booth" data-route="booths">Lineup Booth</a>
+    <a href="/dream" data-route="dream" lang="en">Dream</a>
+    <a href="/panitia" data-route="panitia">Panitia</a>
+    <a href="/info" data-route="info">Info Acara</a>
+  </nav>
+</div></header>
+ 
+<main>
+ 
+<!-- ===================== HERO 3D ===================== -->
+<section class="splash" id="hero" data-page="hero">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="landscape" aria-hidden="true">
+    <img class="valley" src="assets/valley.svg" alt="" draggable="false"><img class="grove" src="assets/grove.svg" alt="" draggable="false"><img class="meadow" src="assets/meadow.svg" alt="" draggable="false">
+    <img class="stag" src="assets/stag.svg" alt="" draggable="false"><img class="fawn" src="assets/fawn.svg" alt="" draggable="false"><i class="butterfly"></i>
+  </div>
+  <div class="splash-in wrap">
+    <div class="intro">
+      <h1>Campus<br><span>Expo <em>2027</em></span></h1>
+      <p class="intro-text" id="introText"></p>
+      <div class="intro-actions">
+        <button class="btn" data-act="gohero" aria-haspopup="dialog"><svg class="ui-icon" aria-hidden="true"><use href="#i-cube"/></svg>Jelajahi Expo 3D</button>
+        <a class="btn ghost" href="/kuis" data-route="kuis">Kuis Jurusan</a>
+      </div>
+    </div>
+    <figure class="key-art">
+    
+      <div class="hang" id="idHang">
+        <img hidden id="strapPrint" width="2526" height="124" src="assets/strap.webp" alt="">
+        <canvas class="ribbon" aria-hidden="true"></canvas>
+        <div class="arm" id="idArm">
+          <div class="hardware" aria-hidden="true"><span class="clasp"></span><span class="chain"></span></div>
+          <div class="pass">
+            <span class="plastic" aria-hidden="true">
+              <span class="face front">
+                <svg class="badge-print" viewBox="0 0 661 1027" preserveAspectRatio="none" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="paperBlue" x2="0" y2="1">
+                      <stop stop-color="#ffffff"/><stop offset=".28" stop-color="#409ae3"/>
+                      <stop offset=".7" stop-color="#1482da"/><stop offset="1" stop-color="#fff"/>
+                    </linearGradient>
+                    <linearGradient id="waveBlue" x2=".38" y2=".9">
+                      <stop stop-color="#fff"/><stop offset=".32" stop-color="#1084e8"/>
+                      <stop offset=".62" stop-color="#ddec1c"/><stop offset=".84" stop-color="#0c7bdd"/><stop offset="1" stop-color="#9ccff8"/>
+                    </linearGradient>
+                    <linearGradient id="redEdge" x2="0" y2="1">
+                      <stop stop-color="#cf0011"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#cf0011"/>
+                    </linearGradient>
+                    <pattern id="halftone" width="10.6" height="10.6" patternUnits="userSpaceOnUse">
+                      <circle cx="5" cy="5" r="2.5" fill="#062247" opacity=".095"/>
+                    </pattern>
+                    <image id="cardPrint" href="assets/panitia-WD.png" width="661" height="1027"/>
+                    <clipPath id="crest"><path d="M122 68l7-11h79l9 11-11 14v52q-36 30-73 0V82Z"/></clipPath>
+                    <clipPath id="deerMark"><rect x="200" y="206" width="260" height="370"/></clipPath>
+                  </defs>
+                  <rect width="661" height="1027" fill="url(#paperBlue)"/>
+                  <path d="M0 296Q180-8 661 78V850Q464 1099 0 761Z" fill="url(#waveBlue)"/>
+                  <path d="M0 523Q170 63 661 225V745Q433 978 0 781Z" fill="url(#waveBlue)"/>
+                  <rect width="661" height="1027" fill="url(#halftone)"/>
+                  <g fill="url(#redEdge)">
+                    <rect x="59" y="168" width="543" height="722" transform="rotate(7 330 529)"/>
+                    <rect x="59" y="168" width="543" height="722" transform="rotate(-7 330 529)"/>
+                    <rect x="49.5" y="154" width="562" height="751"/>
+                  </g>
+                  <rect x="66" y="176" width="529" height="706" fill="white"/>
+                  <use href="#cardPrint" clip-path="url(#crest)"/>
+                  <use href="#cardPrint" clip-path="url(#deerMark)" transform="translate(0 35)"/>
+                  <g font-family="Arial,sans-serif" fill="#000">
+                    <text x="229" y="99" font-size="31" font-weight="900" textLength="298" lengthAdjust="spacingAndGlyphs">CAMPEXSMANSA</text>
+                    <text x="229" y="126" font-size="30" font-weight="bold" textLength="87" lengthAdjust="spacingAndGlyphs">2027</text>
+                    <text x="325" y="126" font-size="30" textLength="203" lengthAdjust="spacingAndGlyphs">ORGANIZER</text>
+                    <rect x="88" y="620" width="485" height="69"/>
+                    <text x="100" y="664" fill="white" font-size="30" textLength="280" lengthAdjust="spacingAndGlyphs">NAMA EXHIBITOR</text>
+                    <text x="88" y="779" font-size="70" font-weight="900" stroke="black" stroke-width="2" textLength="437" lengthAdjust="spacingAndGlyphs">EXHIBITOR</text>
+                    <text x="69" y="956" font-size="27" textLength="522" lengthAdjust="spacingAndGlyphs"><tspan font-weight="900">#</tspan>Blend Your Passion, Find Your Campus</text>
+                  </g>
+                </svg>
+              </span>
+              <span class="face reverse"><span class="cap"><img class="deer" width="26" height="42" src="assets/icon.svg" alt=""> CAMPEX ’27 <b>NO. 0027</b></span><span class="connect">INSTAGRAM</span><img class="qr" width="220" height="220" src="assets/instagram.svg" alt=""><b>@campexsmansa</b></span>
+            </span>
+            <button type="button" id="idCard" aria-label="Kartu Exhibitor CAMPEX ’27. Balik untuk melihat QR Instagram @campexsmansa" aria-pressed="false" aria-describedby="passHelp"></button>
+          </div>
+        </div>
+      </div>
+      <span id="passHelp" class="visually-hidden">Seret kartu untuk mengayunkan. Klik atau tekan Enter untuk membalik.</span>
+    </figure>
+  </div>
+</section>
+<div class="marquee" data-page="hero">
+  <div class="marquee-window" role="group" aria-label="Nama acara dan sekolah">
+    <div class="marquee-line"><div class="marquee-pair"><span>Campus Expo</span><img class="mark" src="assets/icon.svg" alt="" draggable="false"><span>SMA Negeri 1 Gresik</span><img class="mark" src="assets/icon.svg" alt="" draggable="false"></div></div>
+  </div>
+</div>
+<section id="kampus" class="sec" data-page="hero" aria-labelledby="campusTitle">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="sec-head rv"><h2 id="campusTitle" lang="en">Campus <span>Showcase</span></h2></div>
+  <div class="campus-window" aria-hidden="true">
+    <div class="campus-track"><div class="campus-lane"></div></div>
+    <div class="campus-track"><div class="campus-lane"></div></div>
+  </div>
+  <button class="btn" id="allCampuses" aria-haspopup="dialog" aria-controls="campusDialog">
+    <svg class="ui-icon" aria-hidden="true"><use href="#i-grid"/></svg>
+    Lihat semua kampus
+  </button>
+</section>
+ 
+
+ 
+<!-- ===================== DAFTAR BOOTH ===================== -->
+<section class="sec" id="booths" data-page="booths" hidden>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head rv">
+      <h1>Lineup booth</h1>
+      <button class="btn" data-act="gohero" aria-haspopup="dialog" aria-controls="sceneDialog">
+        <svg class="ui-icon" aria-hidden="true"><use href="#i-cube"/></svg>Denah 3D
+      </button>
+    </div>
+    <div class="tiles" id="boothTiles"></div>
+  </div>
+</section>
+ 
+<!-- ===================== KUIS ===================== -->
+<section class="sec" id="kuis" data-page="hero">
+  <div class="sky" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head rv"><h2>Kuis <span>jurusan</span></h2></div>
+    <div class="quiz rv" id="quiz"></div>
+  </div>
+  <div class="quiz-land" aria-hidden="true"><img class="valley" src="assets/valley.svg" alt="" draggable="false"><img class="meadow" src="assets/meadow.svg" alt="" draggable="false"><img class="fawn" src="assets/fawn.svg" alt="" draggable="false"></div>
+</section>
+ 
+<section class="sec" id="expo-hunt" data-page="hero" aria-labelledby="huntTitle">
+  <div class="sky" aria-hidden="true"></div>
+  <svg class="hunt-path hunt-start" aria-hidden="true" viewBox="0 0 330 155" fill="none">
+    <path d="M-8 139C68 153 135 84 112 59S58 93 121 106S193 56 265 70" stroke="#8273c7" stroke-width="3.5" stroke-dasharray="6 11" stroke-linecap="round"/>
+    <ellipse cx="277" cy="70" rx="15" ry="4" fill="#b6b2dd"/>
+    <path d="M277 67Q253 43 253 29a24 24 0 1 1 48 0q0 14-24 38Z" fill="#fa67a1" stroke="#392857" stroke-width="3.5"/>
+    <circle cx="277" cy="29" r="9" fill="white" stroke="#392857" stroke-width="3.5"/>
+  </svg>
+  <div class="wrap rv">
+    <div class="sec-head"><h2 id="huntTitle">Expo <span>Hunt</span></h2></div>
+    <p>Minta kode 5 digit dari penjaga booth yang kamu kunjungi. Pilih kelasmu di Expo Hunt, lalu tukarkan kode untuk mengumpulkan poin.</p>
+    <a class="btn" href="https://expohunt-beta.vercel.app/" target="_blank" rel="noopener noreferrer">
+      <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/>
+      </svg>
+      Buka Expo Hunt<span class="visually-hidden"> di tab baru</span>
+    </a>
+  </div>
+  <svg class="hunt-path hunt-end" aria-hidden="true" viewBox="0 0 330 155" fill="none">
+    <path d="M345 87C258 58 232 143 181 130S121 62 57 90" stroke="#8273c7" stroke-width="3.5" stroke-dasharray="6 11" stroke-linecap="round"/>
+    <ellipse cx="48" cy="92" rx="15" ry="4" fill="#b6b2dd"/>
+    <path d="M48 90V18" stroke="#392857" stroke-width="4" stroke-linecap="round"/>
+    <path d="M48 19Q63 10 79 20T112 20V57Q96 67 79 57T48 56Z" stroke="#392857" stroke-linejoin="round" stroke-width="3.5" fill="#ffcd58"/>
+  </svg>
+</section>
+
+<!-- ===================== INFO + HITUNG MUNDUR ===================== -->
+<section class="sec" id="info" data-page="info" hidden>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="sec-head rv"><h1>Info acara</h1></div>
+    <div class="count rv" id="count" hidden>
+      <div class="count-lbl">Hitung mundur<b id="countTitle">Menuju Campus Expo</b></div>
+      <div class="count-boxes">
+        <div class="cbox"><div class="cbox-n" data-u="d">00</div><div class="cbox-l">Hari</div></div>
+        <div class="cbox"><div class="cbox-n" data-u="h">00</div><div class="cbox-l">Jam</div></div>
+        <div class="cbox"><div class="cbox-n" data-u="m">00</div><div class="cbox-l">Menit</div></div>
+        <div class="cbox"><div class="cbox-n" data-u="s">00</div><div class="cbox-l">Detik</div></div>
+      </div>
+    </div>
+    <div class="info rv" id="infoCards"></div>
+    <div class="cta-btns event-actions">
+      <span id="eventContact"></span>
+      <button class="btn ghost" data-go="share">Ajak Teman</button>
+    </div>
+    
+  </div>
+</section>
+<section class="sec" id="dream" data-page="dream" aria-label="Dream Wall" hidden>
+  <div class="sky" aria-hidden="true"></div>
+  <div id="dreamWall"><div class="wrap"><h1>Dream Wall</h1></div></div>
+</section>
+
+<!-- ===================== PANITIA ===================== -->
+<section class="sec" id="panitia" data-page="panitia" hidden>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="crew-intro rv">
+      <div class="title">
+        <svg class="wave" viewBox="0 0 180 80" aria-hidden="true"></svg>
+        <h1 lang="en">Meet the <em>Crew<svg viewBox="0 0 220 17" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M1 12Q87-2 215 3l-9 1 14 2Q122 5 8 17l7-3-15 1z"/></svg></em></h1>
+        <svg class="wave" viewBox="0 0 180 80" aria-hidden="true"></svg>
+        </div>
+      <p>Pilih tumpukan kartu untuk melihat anggota divisi.</p>
+      <button class="sound" aria-pressed="false" aria-label="Efek suara kartu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4 5 9H2v6h3l6 5z"/><path class="on" d="M15 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 9 6 6m-6 0 6-6"/></svg><span>Suara mati</span></button>
+    </div>
+    <div id="committee"></div>
+  </div>
+</section>
+ 
+
+
+</main>
+
+<dialog id="campusDialog" aria-labelledby="campusListTitle">
+  <header>
+    <div>
+      <h2 id="campusListTitle">Daftar kampus</h2>
+      <button type="button" aria-label="Tutup daftar kampus" autofocus>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <label>
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <input id="campusSearch" type="search" placeholder="Cari nama atau singkatan" aria-label="Cari nama atau singkatan kampus" autocomplete="off">
+    </label>
+    <p role="status" id="campusStatus"></p>
+  </header>
+  <ul id="campusList" tabindex="0" aria-label="Hasil pencarian kampus"></ul>
+</dialog>
+
+<dialog id="crewDialog" aria-describedby="sampleNote" aria-labelledby="division">
+<div class="shade"></div>
+<button class="close" aria-label="Tutup divisi" autofocus><svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
+<div class="stage">
+<h2 id="division" lang="en"></h2>
+<button class="lead" aria-label="Tutup divisi lewat kartu KO"></button>
+<div class="row" role="list" aria-label="Anggota divisi"></div>
+<div class="crew-note">
+<p>Pilih kartu <b>KO</b> untuk menutup.</p>
+<small id="sampleNote">Nama pada kartu masih contoh.</small>
+</div></div>
+</dialog>
+ 
+<footer class="foot">
+  <div class="wrap foot-in">
+    <b><img class="deer" width="20" height="33" src="assets/icon.svg" alt="">Campus Expo 2027</b>
+    <div class="foot-links" id="footLinks"></div>
+  </div>
+</footer>
+ 
+<dialog class="scene-dialog" id="sceneDialog" aria-label="Denah 3D Campus Expo"><section class="hero" id="scene">
+  <div class="hero-3d" id="hero3d" role="group" aria-label="Denah 3D booth Campus Expo"></div>
+  <span id="sceneLoading" role="status" aria-label="Memuat denah 3D" hidden></span>
+  <div class="hero-fallback" id="heroFallback" hidden>
+    <div id="rail" aria-label="Pilih booth"></div>
+  </div>
+ 
+  <header class="scene-heading"><button class="scene-close" data-act="close-scene" autofocus aria-label="Tutup denah 3D"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:auto"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></header>
+ 
+ 
+  <div class="ctrls" id="ctrls">
+    <button data-k="in" aria-label="Perbesar"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:auto"><path d="M4 12h16M12 4v16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button data-k="out" aria-label="Perkecil"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:auto"><path d="M4 12h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button data-k="reset" aria-label="Kembali ke tampilan awal"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:auto"><path d="M4 5v6h6M4 11a8 8 0 1 1 2.1 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+ 
+  <aside class="bpanel" id="bpanel" aria-live="polite"></aside>
+ 
+</section></dialog>
+ 
+<div class="toast" id="toast" role="status"></div>
+<div class="lightbox" id="lightbox"><button class="lb-x" aria-label="Tutup"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style="display:block;margin:auto"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><img id="lbImg" width="800" height="1000" alt=""><div class="lb-cap" id="lbCap"></div></div>
+ 
+<noscript><div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#fff;color:#21213c;padding:24px;text-align:center">Website ini membutuhkan JavaScript. Aktifkan JavaScript lalu muat ulang halaman.</div></noscript>
+ 
+<script defer src="data.js"></script>
+<script defer src="panitia.js"></script>
+<script defer src="kampus.js"></script>
+<script defer src="app.js"></script>
+<script defer src="lanyard.js"></script>
+</body>
+</html>
+ 

@@ -1,0 +1,120 @@
+main>#kampus.sec:not(#kuis) {
+  --slot:clamp(170px,14vw,226px);
+  --badge:clamp(92px,7.7vw,126px);
+  --step:clamp(28px,4.3vh,56px);
+  min-height:0;
+  padding:clamp(92px,9vw,158px) 0 clamp(54px,7.4vh,100px);
+  overflow:hidden;
+  scroll-margin-top:var(--nav);
+  background:radial-gradient(ellipse at 0 15%,#c1f3df,transparent 45%),
+    radial-gradient(ellipse at 98% 28%,#ffd3e7,transparent 46%),
+    linear-gradient(165deg,#e1f5ff,#fff 47%,#eae5ff);
+}
+main>#kampus.sec:not(#kuis) .sky:after {background-position:12% center,89% top}
+#kampus .sec-head {justify-content:center;margin:0 auto var(--step)}
+#kampus h2 {font-size:clamp(2.35rem,min(5vw,8.2svh),5.5rem);letter-spacing:-.072em;color:#2b254f}
+#kampus h2 span {color:#7946b9}
+#kampus .campus-window {
+  width:min(100%,1710px);
+  margin:auto;
+  padding:8px 0 0;
+  overflow:hidden;
+  overflow:clip;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+}
+.campus-track {
+  display:flex;
+  width:max-content;
+  min-height:calc(var(--badge) + 76px);
+  animation:show-colleges var(--loop-time,0s) linear infinite paused;
+}
+.campus-track+.campus-track {
+  margin-top:clamp(14px,2.5vh,30px);
+  margin-left:calc(-.5 * var(--slot));
+  animation-direction:reverse;
+}
+#kampus.running .campus-track {animation-play-state:running}
+@keyframes show-colleges {
+  from {transform:translate3d(0,0,0)}
+  to {transform:translate3d(-50%,0,0)}
+}
+.campus-lane,.campus-copy {display:flex;flex:none}
+.campus-track>div>div {
+  flex:none;
+  width:var(--slot);
+  width:round(nearest,var(--slot),1px);
+  display:flex;align-items:center;flex-direction:column;gap:14px;
+  text-align:center;
+  font-size:clamp(.91rem,1.1vw,1.03rem);
+  line-height:1.22;font-weight:750;letter-spacing:-.023em;color:#302951;
+}
+.campus-track>div>div span+span {width:86%;text-wrap:balance}
+.campus-logo {
+  display:block;flex:none;width:var(--badge);height:var(--badge);
+  padding:calc(.145 * var(--badge));
+  border-radius:50%;background-color:white;
+  box-shadow:0 2px 0 #56479221,0 8px 22px #53398212;
+}
+#kampus.loaded .campus-logo::before,#campusDialog[open] .campus-logo::before {
+  content:"";display:block;width:100%;height:100%;
+  background-image:url(assets/kampus.webp);background-repeat:no-repeat;
+  background-position:inherit;background-size:800% 600%;
+}
+.campus-logo.wide {padding:calc(.09 * var(--badge));clip-path:circle(50%)}
+#allCampuses {display:flex;width:fit-content;margin:var(--step) auto 0;padding:14px 23px;box-shadow:0 6px 18px #514ac327}
+body:has(#campusDialog[open]) {overflow:hidden}
+#campusDialog {
+  --badge:58px;
+  width:min(92vw,925px);height:min(85vh,805px);height:min(85dvh,805px);
+  margin:auto;padding:0;
+  border:1px solid #e1dbf2;border-radius:26px;
+  color:#292445;background:white;overflow:hidden;
+  box-shadow:0 22px 70px #30205d35;
+}
+#campusDialog[open] {display:flex;flex-direction:column}
+#campusDialog::backdrop {background:#251b4e70}
+#campusDialog header {padding:22px 30px 10px;background:linear-gradient(115deg,#e4faf2,#fff 45%,#ffebf4)}
+#campusDialog header div,#campusDialog label {display:flex;align-items:center;gap:10px}
+#campusDialog header div {justify-content:space-between}
+#campusDialog h2 {font-size:clamp(1.55rem,4vw,2rem);line-height:1.2;letter-spacing:-.055em}
+#campusDialog button {
+  display:grid;place-items:center;border-radius:50%;border:1px solid #dcd5ec;
+  background:white;color:#5439ae;width:44px;height:44px;
+}
+#campusDialog label {margin:15px 0 10px;padding:0 15px;background:white;color:#5a48a0;border:1px solid #ccc7df;border-radius:14px}
+#campusDialog label:focus-within {outline:2px solid var(--green)}
+#campusDialog input {font:inherit;font-size:1rem;min-width:0;flex:1;min-height:48px;border:0;outline:none;color:var(--text);background:transparent}
+#campusDialog input::placeholder {color:#65617c}
+#campusStatus {font-size:.9rem;color:#514d67}
+#campusList {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:0 28px;overflow:auto;overscroll-behavior:contain;list-style:none;
+  padding:0 25px 20px;align-content:start;
+}
+#campusList li {
+  display:flex;align-items:center;gap:10px;min-height:80px;
+  border-top:1px solid #eae6f3;line-height:1.26;font-weight:600;letter-spacing:-.015em;
+}
+#campusList .campus-logo {box-shadow:none;padding:6px;border-radius:0;clip-path:none}
+#campusList:focus-visible {outline-offset:-3px}
+@media (max-width:760px) {
+  main>#kampus.sec:not(#kuis) {
+    --slot:clamp(137px,37vw,170px);--badge:clamp(79px,21vw,90px);
+    --step:28px;padding:80px 0 48px;
+  }
+  #kampus .campus-window {mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  #kampus h2 {font-size:clamp(1.9rem,8.35vw,3.7rem)}
+  .campus-track>div>div {font-size:.82rem;gap:12px}
+  #campusDialog {--badge:50px;width:95vw;height:90dvh;border-radius:18px}
+  #campusDialog header {padding:14px}
+  #campusDialog input::placeholder {font-size:.875rem}
+  #campusDialog label {padding:0 9px;gap:7px}
+  #campusList {grid-template-columns:1fr;padding:0 12px 18px}
+  #campusList li {min-height:66px;font-size:.91rem;gap:8px}
+}
+@media(prefers-reduced-motion:reduce) {
+  #kampus .campus-track {animation:none;width:100%;margin-left:0}
+  #kampus .campus-copy {display:none}
+  #kampus .campus-lane {flex:1;min-width:0;overflow-x:auto;scroll-snap-type:x proximity}
+  #kampus .campus-lane>div {scroll-snap-align:center}
+}

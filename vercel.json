@@ -1,0 +1,68 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/booth",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/booth-:number([1-9]|1[0-2])",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/denah",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/dream/admin",
+      "destination": "/dream-admin.html"
+    },
+    {
+      "source": "/dream",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/panitia",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/info",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kuis",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kampus",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/expo-hunt",
+      "destination": "/index.html"
+    }
+  ],
+  "regions": [
+    "sin1"
+  ],
+  "headers": [
+    {
+      "source": "/dream/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "frame-ancestors 'none'"
+        }
+      ]
+    }
+  ]
+}

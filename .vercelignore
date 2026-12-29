@@ -1,0 +1,13 @@
+.env*
+node_modules
+.git*
+server
+pratinjau
+*.md
+pack.py
+CAMPEX27.html
+*.sqlite*
+*.db
+dream-private
+auth.json
+Sandi-Dream*.txt

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Admin Dream Wall · CAMPEX ’27</title>
+<link rel="icon" href="/assets/icon.svg">
+<link rel="stylesheet" href="/dream-admin.css">
+<script defer src="/dream-admin.js"></script>
+</head>
+<body>
+<header><a class="brand" href="/"><img src="/assets/icon.svg" alt="" width="26" height="40">CAMPEX ’27</a>
+<a href="/dream">Dream Wall</a><button id="logout" hidden>Keluar</button></header>
+<main>
+<p id="checking" role="status"><span>Memuat panel admin…</span> <button id="retry" hidden>Coba lagi</button></p>
+<form id="login" hidden>
+  <img src="/assets/icon.svg" alt="" width="42" height="66">
+  <h1>Admin Dream Wall</h1>
+  <label for="password">Sandi admin</label>
+  <input type="password" autocomplete="current-password" id="password" required maxlength="128">
+  <button class="primary">Masuk</button>
+</form>
+<section id="dashboard" hidden>
+  <h1>Kelola <span>Dream Wall</span></h1>
+  <div class="tools">
+    <input type="search" id="search" aria-label="Cari kartu" placeholder="Cari nama, kampus, atau mimpi">
+    <select id="filter" aria-label="Status kartu">
+      <option value="all">Semua kartu</option>
+      <option value="visible">Tampil</option>
+      <option value="hidden">Disembunyikan</option>
+    </select>
+    <button id="refresh">Muat ulang</button>
+  </div>
+  <p id="total" aria-live="polite"></p>
+  <div id="list"></div>
+  <button id="more" hidden>Muat lebih banyak</button>
+</section>
+<p id="notice" role="status"></p>
+</main>
+<dialog id="confirm" aria-labelledby="deleteTitle">
+  <h2 id="deleteTitle">Hapus kartu?</h2>
+  <p id="question"></p>
+  <div class="actions"><button id="cancel" autofocus>Batal</button><button class="danger" id="remove">Hapus permanen</button></div>
+</dialog>
+<dialog id="zoom" aria-label="Foto kartu"><img alt="Foto kartu"><button>Tutup</button></dialog>
+</body>
+</html>
