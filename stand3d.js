@@ -661,13 +661,11 @@
     compass.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#b8b3d3" d="m4 24 20-4 20 4-20 4z"/><path fill="#db3676" d="M24 4 17 24h14Z"/><path fill="#332854" d="m24 44-7-20h14Z"/><circle cx="24" cy="24" r="3" fill="white"/></svg>';
     box.appendChild(compass);
     var pins = RTH_STANDS.map(function(stall) {
-      var pin = document.createElement('button');
-      pin.type = 'button';
+      var pin = document.createElement('span');
+      pin.setAttribute('role','img');
       pin.className = 'map-pin';
-      pin.setAttribute('aria-label',stall.name + ' di RTH');
-      pin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + stall.icon + '</svg><span>RTH · ' + stall.name + '</span>';
-      pin.addEventListener('pointerdown',function(e){e.stopPropagation();});
-      pin.addEventListener('click',function(e){e.stopPropagation();pin.focus({preventScroll:true});});
+      pin.setAttribute('aria-label',stall.name);
+      pin.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">' + stall.icon + '</svg>';
       box.appendChild(pin);
       return pin;
     });
@@ -833,8 +831,6 @@
         var xy = project([RTH_X,3.42,RTH_STANDS[i].z]);
         pin.hidden = !!activeId || !xy || cam.el < .62 || xy[0]<13 || xy[0]>W-13 || xy[1]<13 || xy[1]>H-13;
         if (pin.hidden) return;
-        pin.classList.toggle('align-end',xy[0] > W - 155);
-        pin.classList.toggle('below',xy[1] < 60);
         pin.style.transform = 'translate(' + xy[0].toFixed(2) + 'px,' + xy[1].toFixed(2) + 'px) translate(-50%,-50%)';
       });
       tents.forEach(function (tt) {
