@@ -20,8 +20,9 @@ def single(source):
             js='window.bundledStories = '+json.dumps(stories,ensure_ascii=False).replace('</','<\\/')+';\n'+js
             scene=(src/'stand3d.js').read_text()
             js='window.loadBundledScene = function () {\n'+scene+'\n};\n'+js
-            dream=(src/'dream.js').read_text().replace('<link rel="stylesheet" href="dream.css">', '<style>'+(src/'dream.css').read_text()+'</style>')
-            js='window.loadBundledDream = function () {\n'+dream+'\n};\n'+js
+            dream=(src/'dream.js').read_text().replace('export function mountDream', 'function mountDream', 1)
+            css=json.dumps((src/'dream.css').read_text())
+            js='window.loadBundledDream = function (host) {\n'+dream+'\nmountDream(host, '+css+');\n};\n'+js
         html=html.replace('<script defer src="'+file+'"></script>','<script>\n'+js+'\n</script>')
     html=re.sub(r'assets/[A-Za-z0-9_./-]+',lambda m:data(src/m.group()),html)
     assert not 'assets/' in html

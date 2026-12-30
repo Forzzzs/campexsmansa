@@ -1,28 +1,29 @@
-(() => {
-'use strict';
+export function mountDream(host, css) {
 const section = document.getElementById('dream');
-const host = document.getElementById('dreamWall');
 const root = host.attachShadow({mode:'open'});
 const $ = (s) => root.querySelector(s), $$ = (s) => [...root.querySelectorAll(s)];
 const fonts = document.createElement('style');
 fonts.textContent = `@font-face {
   font-family: Round;
+  font-display: swap;
   src: url(assets/dream-round.woff2);
   font-weight: 700;
 }
 @font-face {
   font-family: Note;
+  font-display: swap;
   src: url(assets/dream-note.woff2);
 }
 @font-face {
   font-family: DM;
+  font-display: swap;
   src: url(assets/dream-dm.woff2);
   font-weight: 100 1000;
 }
 html.dream-modal {overflow:hidden}`;
 document.head.appendChild(fonts);
 root.innerHTML = `
-<link rel="stylesheet" href="dream.css">
+<style></style>
     <main class="wrap">
       <div class="hero">
         <div class="headline">
@@ -104,7 +105,8 @@ root.innerHTML = `
         <div class="notice" id="warning">
           <i data-i="notice"></i>
           <div>
-            <strong>Panitia bisa melihat nama yang kamu cantumkan.</strong>
+            <strong>Panitia bisa melihat siapa pengirimnya.</strong>
+            Nama yang terlihat adalah nama panggilan yang kamu isi.
             Jangan pakai nama orang lain. Panitia dapat menghapus kartu yang berisi hinaan, kata kasar, atau foto tidak pantas.
           </div>
         </div>
@@ -196,6 +198,7 @@ root.innerHTML = `
     </dialog>
     <div id="toast" role="status" hidden></div>
 `;
+$('style').textContent = css;
 const shapes = {
   pen: 'M14 5l5 5 M4 15 16 3q1.5-1.5 3 0l2 2q1.5 1.5 0 3L9 20l-6 1z M13 21h8',
   heart:
@@ -443,10 +446,13 @@ $('#more').onclick = () => {
   render(true);
 };
 // Ikuti jumlah kolom CSS, tanpa menggambar ulang saat hanya tinggi dinding berubah.
-new ResizeObserver(() => {
+function syncColumns() {
+  if (!loaded || section.hidden) return;
   const count = Number(getComputedStyle(wall).getPropertyValue('--cols'));
-  if (loaded && count !== wall.childElementCount) render();
-}).observe(wall);
+  if (count && count !== wall.childElementCount) render();
+}
+if (window.ResizeObserver) new ResizeObserver(syncColumns).observe(wall);
+else window.addEventListener('resize', syncColumns);
 $$('dialog').forEach((d) => {
   d.querySelector('.x').onclick = () => d.close();
   d.onclick = (e) => {
@@ -871,7 +877,10 @@ else {
   document.addEventListener('visibilitychange', refresh);
 }
 new MutationObserver(() => {
-  if (!section.hidden) refresh();
+  if (!section.hidden) {
+    syncColumns();
+    refresh();
+  }
   else {
     $$('dialog[open]').forEach(d => d.close());
     stop();
@@ -1159,4 +1168,4 @@ $('#download').onclick = async () => {
   }
 };
 
-})();
+}

@@ -9,7 +9,7 @@ window.EXPO = (function () {
   var CONFIG = {
     titleTop: 'Campus',
     titleBottom: 'Expo',
-    desc: 'Ngobrol langsung dengan alumni tentang pilihan jurusan dan kehidupan di kampus.',
+    desc: 'Blend Your Passion, Find Your Campus',
  
     shareTitle: 'CAMPEX ’27 · Campus Expo',
     shareText: 'Yuk ikut Campus Expo, ngobrol langsung sama kakak alumni soal jurusan & kuliah!',

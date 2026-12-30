@@ -131,6 +131,15 @@ main > [data-page].sec { min-height: 67vh; }
   #stands .sec-head .btn {padding:10px 14px;font-size:.85rem}
 }
 main>#dream.sec {min-height:calc(100svh - var(--nav))}
+.dream-loading {text-align:center;padding:clamp(50px,12vh,130px) 20px;color:#51476d;font-weight:600}
+.dream-loading .btn {margin-top:16px}
+.dream-loading:has(button[hidden])::before {
+  content:"";display:block;margin:0 auto 14px;width:30px;height:30px;
+  border:3px solid #e1d9f8;border-top-color:#cc307d;border-right-color:#703cc2;border-radius:50%;
+  animation:dream-spin .85s linear infinite
+}
+@keyframes dream-spin {to {transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce) {.dream-loading::before {animation:none!important}}
 .q-destination { display:block; margin-top:14px; font-weight:700; color:var(--c); }
 .quiz h3 { scroll-margin-top:calc(var(--nav) + 18px); }
 .lightbox img { object-fit:contain; }

@@ -496,20 +496,50 @@
   var pages = $$('main > [data-page]');
   var navAnchors = $$('#navLinks a');
   var initialPage = true;
-  function loadDream() {
-    if (window.loadBundledDream) return window.loadBundledDream();
-    var script = document.createElement('script');
-    script.id = 'dream-script';
-    script.src = 'dream.js';
-    script.onerror = function () {
-      script.remove();
-      var retry = document.createElement('button');
-      retry.className = 'btn';
-      retry.textContent = 'Muat ulang Dream Wall';
+  var dreamLoading = false, dreamAttempts = 0;
+  async function loadDream() {
+    var host = $('#dreamWall');
+    if (dreamLoading || host.shadowRoot) return;
+    dreamLoading = true;
+    var status = $('.dream-loading p', host);
+    var retry = $('.dream-loading button', host);
+    status.textContent = 'Memuat Dream Wall…';
+    retry.hidden = true;
+    var timer;
+    try {
+      if (window.loadBundledDream) {
+        window.loadBundledDream(host);
+        return;
+      }
+      // Ambil modul dan gaya bersamaan agar SVG tidak tampil tanpa ukuran.
+      var suffix = dreamAttempts++ ? '?retry=' + Date.now() : '';
+      var timeout = new Promise(function (_, reject) {
+        timer = setTimeout(reject, 12000);
+      });
+      var assets = Promise.all([
+        import('./dream.js' + suffix),
+        fetch('dream.css' + suffix).then(function (response) {
+          if (!response.ok || !response.headers.get('content-type')?.includes('text/css')) throw Error('dream.css');
+          return response.text();
+        })
+      ]);
+      var [module, css] = await Promise.race([assets, timeout]);
+      if (!css.trim()) throw Error('dream.css');
+      module.mountDream(host, css);
+    } catch {
+      // Jika inisialisasi terputus, tampilkan kembali tombol di luar Shadow DOM.
+      if (host.shadowRoot) {
+        var fresh = host.cloneNode(false);
+        fresh.appendChild($('.dream-loading', host));
+        host.replaceWith(fresh);
+      }
+      status.textContent = 'Dream Wall belum berhasil dimuat.';
+      retry.hidden = false;
       retry.onclick = loadDream;
-      $('#dreamWall .wrap').replaceChildren(retry);
-    };
-    document.head.appendChild(script);
+    } finally {
+      clearTimeout(timer);
+      dreamLoading = false;
+    }
   }
   // Gambar Beranda tidak diperlukan saat membuka tautan ke halaman lain.
   function loadHomeArt() {
@@ -527,7 +557,7 @@
     S.route = id;
     if (id === 'hero') loadHomeArt();
     if (id === 'stories') loadStories();
-    if (id === 'dream' && !$('#dream-script') && !$('#dreamWall').shadowRoot) loadDream();
+    if (id === 'dream') loadDream();
     pages.forEach(function (section) { section.hidden = section.dataset.page !== id; });
     navAnchors.forEach(function (link) {
       var active = link.dataset.route === id;

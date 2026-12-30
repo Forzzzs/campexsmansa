@@ -1012,7 +1012,10 @@ video {
 }
 .hero{margin:8px auto clamp(30px,3vw,48px);color:var(--ink)}
 .hero h1{font:900 clamp(42px,6.1vw,86px)/1.08 DM,sans-serif;letter-spacing:-.07em;transform:none;filter:none;-webkit-text-stroke:0}
-.hero h1 span{background:linear-gradient(115deg,#de3d89,#7640c5 65%,#5869da);background-clip:text;color:transparent}
+.hero h1 span{color:#7640c5}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  .hero h1 span{background:linear-gradient(115deg,#de3d89,#7640c5 65%,#5869da);-webkit-background-clip:text;background-clip:text;color:transparent}
+}
 .hero h1 svg{filter:none;bottom:0}
 .hero h1 svg path:first-child{fill:#ff80b9}
 .hero h1 svg path+path{stroke:#ae8aeb}
