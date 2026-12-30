@@ -38,7 +38,7 @@ committee.divisions.forEach(d => {
   btn.setAttribute('aria-haspopup','dialog');
   if (d.desc) btn.setAttribute('aria-description', d.desc);
   const count = 1 + d.members.length;
-  btn.setAttribute('aria-label', d.name+', '+count+' orang, '+d.role+' '+d.head.name);
+  btn.setAttribute('aria-label', d.name+', '+count+' orang');
   theme(btn, d);
   btn.innerHTML = layers + cover + '<span class="stats">'+icon('users')+count+' orang</span>';
   grid.append(btn);
@@ -90,14 +90,14 @@ function profile(card, person, role) {
   card.setAttribute('aria-label', leader ? role+', '+person.name+', tutup divisi' : 'Perbesar kartu '+person.name);
   card.innerHTML = (leader ? layers : '') +
     '<span class="flip">'+cover+'<span class="profile" aria-hidden="true">'+
-      (leader ? '<span class="role">'+icon('crown')+(role === 'Project Officer' ? 'PO' : 'KO')+'</span>' : '')+
+      (leader ? '<span class="role">'+(role === 'Project Officer' ? icon('crown')+'PO' : 'KO')+'</span>' : '')+
     '</span></span>';
   if (leader) {
     card.querySelector('.profile').style.setProperty('--art', 'url("'+person.art+'") center / cover');
   } else {
     card.setAttribute('aria-haspopup','dialog');
     card.onclick = () => {
-      detail.querySelector('button').style.setProperty('--art', card.style.getPropertyValue('--art'));
+      detail.querySelector('button').style.setProperty('--art', card.querySelector('.profile').style.getPropertyValue('--art'));
       detailImage.alt = person.name;
       detailImage.src = person.art;
       detail.showModal();
@@ -120,8 +120,8 @@ function renderMembers(d) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'member';
-    preview(card, d.preview, i, total);
     profile(card, person);
+    preview(card.querySelector('.profile'), d.preview, i, total);
     row.append(card);
   });
 }

@@ -42,6 +42,10 @@
   background:#fff var(--art) no-repeat;
   box-shadow:0 0 0 1px #4f46792b,0 4px 8px #30225625,0 13px 26px #52357114;
 }
+/* Tutup bidang nama yang tercetak di sampul, termasuk tepi kartu di tumpukan. */
+:is(#committee,#crewDialog) :is(.layer,.crew-face)::after {
+  content:"";position:absolute;inset:56.2% 11% 35% 11%;background:white;
+}
 :is(#committee,#crewDialog) .layer {transform:translate(1.7%,-1.5%) rotate(6deg)}
 :is(#committee,#crewDialog) .layer:nth-child(2) {transform:translate(-1.7%,-1%) rotate(-5deg)}
 :is(#committee,#crewDialog) .layer:nth-child(3) {transform:translate(1.2%,0) rotate(2.5deg)}
