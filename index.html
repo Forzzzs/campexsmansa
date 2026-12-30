@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="lanyard.css">
 <link rel="stylesheet" href="meadow.css">
 <link rel="stylesheet" href="panitia.css">
+<link rel="stylesheet" href="stories.css">
 <link rel="stylesheet" href="kampus.css">
 </head>
 <body>
@@ -58,7 +59,7 @@
     <a href="/stand" data-route="stands">Lineup Stand</a>
     <a href="/dream" data-route="dream" lang="en">Dream</a>
     <a href="/panitia" data-route="panitia">Panitia</a>
-    <a href="/info" data-route="info">Info Acara</a>
+    <a href="/stories" data-route="stories" lang="en">Stories</a>
   </nav>
 </div></header>
  
@@ -223,7 +224,7 @@
       </details>
       <details>
         <summary>Perlu daftar dulu untuk datang?</summary>
-        <p>Kamu bisa langsung datang tanpa mendaftar. Cek <a href="/info" data-route="info">Info Acara</a> untuk melihat pengumuman tanggal dan lokasi.</p>
+        <p>Kamu bisa langsung datang tanpa mendaftar. Pantau <a href="https://www.instagram.com/campexsmansa/" target="_blank" rel="noopener noreferrer">@campexsmansa</a> untuk pengumuman tanggal dan lokasi.</p>
       </details>
       <details>
         <summary>Kalau belum tahu mau ambil jurusan apa, mulai dari mana?</summary>
@@ -235,7 +236,7 @@
       </details>
       <details>
         <summary>Apa yang bisa aku tanyakan ke alumni?</summary>
-        <p>Coba tanya seperti apa tugas semester pertama, berapa biaya praktikum, atau apa yang paling mengejutkan saat mulai kuliah. Kalau sedang membandingkan dua jurusan, ajukan pertanyaan yang sama di kedua stand.</p>
+        <p>Baca <a href="/stories" data-route="stories">Stories</a> untuk mengenal perjalanan mereka. Coba tanya seperti apa tugas semester pertama, berapa biaya praktikum, atau apa yang paling mengejutkan saat mulai kuliah. Kalau sedang membandingkan dua jurusan, ajukan pertanyaan yang sama di kedua stand.</p>
       </details>
       <details>
         <summary>Bagaimana cara mengumpulkan poin Campus Hunt?</summary>
@@ -245,26 +246,20 @@
   </div>
 </section>
 
-<!-- ===================== INFO + HITUNG MUNDUR ===================== -->
-<section class="sec" id="info" data-page="info" hidden>
+<section class="sec" id="stories" data-page="stories" aria-labelledby="storiesTitle" hidden>
   <div class="sky" aria-hidden="true"></div>
   <div class="wrap">
-    <div class="sec-head rv"><h1>Info acara</h1></div>
-    <div class="count rv" id="count" hidden>
-      <div class="count-lbl">Hitung mundur<b id="countTitle">Menuju Campus Expo</b></div>
-      <div class="count-boxes">
-        <div class="cbox"><div class="cbox-n" data-u="d">00</div><div class="cbox-l">Hari</div></div>
-        <div class="cbox"><div class="cbox-n" data-u="h">00</div><div class="cbox-l">Jam</div></div>
-        <div class="cbox"><div class="cbox-n" data-u="m">00</div><div class="cbox-l">Menit</div></div>
-        <div class="cbox"><div class="cbox-n" data-u="s">00</div><div class="cbox-l">Detik</div></div>
-      </div>
+    <div class="stories-heading rv">
+      <h1 id="storiesTitle" lang="en">Alumni <span>Stories</span></h1>
+      <p id="storyIntro">Perjalanan alumni SMANSA Gresik menuju bangku kuliah.</p>
     </div>
-    <div class="info rv" id="infoCards"></div>
-    <div class="cta-btns event-actions">
-      <span id="eventContact"></span>
-      <button class="btn ghost" data-go="share">Ajak Teman</button>
+    <div id="storyFeed"></div>
+    <div id="storyStatus" role="status">Memuat cerita…</div>
+    <div id="storyEmpty" hidden>
+      <h2>Cerita pertama segera hadir</h2>
+      <a class="btn" href="/kampus" data-route="kampus">Jelajahi kampus</a>
     </div>
-    
+    <button id="storyRetry" class="btn" hidden>Coba lagi</button>
   </div>
 </section>
 <section class="sec" id="dream" data-page="dream" aria-label="Dream Wall" hidden>

@@ -1,6 +1,6 @@
 from pathlib import Path
 from base64 import b64encode
-import re
+import re, json
 root=Path(__file__).resolve().parent
 src=root
 def data(path):
@@ -16,6 +16,8 @@ def single(source):
     for file in scripts:
         js=(src/file).read_text()
         if file=='app.js':
+            stories=json.loads((src/'stories.json').read_text())
+            js='window.bundledStories = '+json.dumps(stories,ensure_ascii=False).replace('</','<\\/')+';\n'+js
             scene=(src/'stand3d.js').read_text()
             js='window.loadBundledScene = function () {\n'+scene+'\n};\n'+js
             dream=(src/'dream.js').read_text().replace('<link rel="stylesheet" href="dream.css">', '<style>'+(src/'dream.css').read_text()+'</style>')

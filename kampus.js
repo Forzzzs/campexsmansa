@@ -75,6 +75,11 @@
     return item;
   }
 
+  window.EXPO.campusLogo = function (name) {
+    const index = campuses.findIndex(([campusName]) => normalize(campusName) === normalize(name));
+    return index < 0 ? null : campus(index, 'span').firstElementChild;
+  };
+
   function updateMotion() {
     section.classList.toggle('running', visible && !document.hidden && !dialog.open && !reduced.matches);
   }

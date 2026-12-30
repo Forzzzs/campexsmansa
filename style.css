@@ -156,33 +156,6 @@ section[id]{scroll-margin-top:calc(var(--nav) + 8px)}
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .rv.in{opacity:1;transform:none}
 
-/* hitung mundur & info */
-.count{border:1px solid var(--line);background:linear-gradient(135deg,var(--bg-el),var(--bg-card));border-radius:18px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:14px;position:relative;overflow:hidden}
-.count::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(114,99,212,.05),transparent);opacity:0;transition:opacity .3s}
-.count:hover::before{opacity:1}
-.count-lbl{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-3)}
-.count-lbl b{display:block;color:#fff;font-family:'DM Sans',sans-serif;font-size:20px;letter-spacing:0;text-transform:none;margin-top:4px;background:linear-gradient(90deg,var(--green),var(--green-b));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.count-boxes{display:flex;gap:10px}
-.cbox{background:var(--bg-card);border:1px solid #2c2f33;border-radius:12px;min-width:70px;padding:10px 8px;text-align:center;transition:all .2s;position:relative;overflow:hidden}
-.cbox::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(114,99,212,.1),transparent);transform:translateX(-100%);transition:transform .5s}
-.cbox:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 8px 20px var(--green-glow)}
-.cbox:hover::before{transform:translateX(100%)}
-.cbox-n{font-family:'Space Mono',monospace;font-size:26px;font-weight:700;color:var(--green);filter:drop-shadow(0 0 8px var(--green-glow))}
-.cbox-l{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;color:var(--text-3);margin-top:2px}
-.count-tba{font-family:'Space Mono',monospace;font-size:13px;color:var(--green);display:flex;align-items:center;gap:8px;animation:tbaPulse 2s ease-in-out infinite}
-@keyframes tbaPulse{0%,100%{opacity:1}50%{opacity:.6}}
-.count-tba::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.4s ease-in-out infinite}
-.count.tba .count-boxes{display:none}
-.count:not(.tba) .count-tba{display:none}
-.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:26px}
-.info-item{background:var(--bg-card);border:1px solid var(--line);border-radius:14px;padding:15px 17px;display:flex;gap:13px;align-items:center;transition:all .2s;position:relative;overflow:hidden}
-.info-item::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,var(--green),var(--purple),var(--pink));transform:scaleY(0);transform-origin:bottom;transition:transform .3s}
-.info-item:hover{border-color:#444;transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,0,0,.4)}
-.info-item:hover::before{transform:scaleY(1)}
-.info-ic{font-size:24px}
-.info-l{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-3)}
-.info-v{font-size:14.5px;font-weight:600;margin-top:2px}
- 
 /* ---------- daftar stand ---------- */
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
 .chip{padding:8px 15px;border-radius:20px;border:1px solid var(--line);background:var(--bg-card);color:var(--text-2);font-size:13px;font-weight:600;transition:all .15s;position:relative;overflow:hidden}
@@ -393,9 +366,6 @@ section[id]{scroll-margin-top:calc(var(--nav) + 8px)}
   .bpanel.show{transform:none}
   .sec{padding-top:56px}
   .wrap{padding:0 16px}
-  .count{padding:16px}
-  .cbox{min-width:56px}
-  .cbox-n{font-size:22px}
   .tiles{grid-template-columns:repeat(2,1fr);gap:10px}
   .tile{padding:10px}
   .tile-art b{font-size:24px}

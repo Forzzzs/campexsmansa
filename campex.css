@@ -68,10 +68,10 @@ body{padding-bottom:0}
 .page-dot::before{content:"";display:block;width:8px;height:6px;border-radius:10px;background:#555}
 .page-dot[aria-pressed="true"]::before{width:23px;background:var(--green)}
 .rv{opacity:1;transform:none}
-.search,.quiz,.forum,.detail,.cta,.count,.info-item,.wform input,.wform textarea{border-color:var(--line)}
-.q-intro h3,.cta h3,.count-lbl b{background:none;color:var(--text);-webkit-text-fill-color:currentColor}
+.search,.quiz,.forum,.detail,.cta,.wform input,.wform textarea{border-color:var(--line)}
+.q-intro h3,.cta h3{background:none;color:var(--text);-webkit-text-fill-color:currentColor}
 .cta{background:radial-gradient(ellipse at 95% 85%,#4f3f65 0,transparent 50%),#1b1b1b}
-.cbox-n,.pl-lbl,.d-sub{filter:none}
+.pl-lbl,.d-sub{filter:none}
 .scene-dialog{position:fixed;inset:0;margin:0;width:100%;max-width:none;height:100dvh;max-height:none;padding:0;border:0;color:var(--text);background:#fff;overflow:hidden}
 .scene-dialog::backdrop{background:#fff}
 .scene-dialog .hero{height:100%;min-height:0}
@@ -131,8 +131,6 @@ main > [data-page].sec { min-height: 67vh; }
   #stands .sec-head .btn {padding:10px 14px;font-size:.85rem}
 }
 main>#dream.sec {min-height:calc(100svh - var(--nav))}
-.event-actions { margin-top: 24px; align-items:center; gap:18px; }
-.contact-note { color:var(--text-2); font-size:.94rem; line-height:1.55; }
 .q-destination { display:block; margin-top:14px; font-weight:700; color:var(--c); }
 .quiz h3 { scroll-margin-top:calc(var(--nav) + 18px); }
 .lightbox img { object-fit:contain; }
@@ -153,10 +151,6 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 .nav-links.open { max-height:calc(100dvh - var(--nav) - 10px); overflow-y:auto; }
 @media(max-width:760px) {
   .scene-dialog .hero.in-stand .ctrls { bottom:auto; }
-}
-@media(max-width:380px) {
-  .count-boxes { width:100%; gap:5px; }
-  .count .cbox { min-width:0; flex:1; padding-inline:2px; }
 }
 
 /* Kertas putih dengan warna di tepian seperti poster Campus Expo. */
@@ -199,7 +193,7 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 .q-rank,.q-icon,.q-destination,.bp-fac-h i,.bp-fac-h button{
   color:color-mix(in srgb,var(--c,#5643bb) 41%,#121530);filter:none
 }
-.q-opt:hover,.tile:hover,.info-item:hover,.q-card:hover{box-shadow:var(--shadow);border-color:#c6bce2}
+.q-opt:hover,.tile:hover,.q-card:hover{box-shadow:var(--shadow);border-color:#c6bce2}
 .scene-dialog .hero{background:#f6f6ff}
 .scene-dialog .hero:before{display:none}
 .scene-dialog .ctrls button,.bp-x{

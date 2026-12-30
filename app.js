@@ -34,13 +34,13 @@
  
   var S = { stand: null, route: "hero" };
   var paths = {
-    hero: '/', stands: '/stand', dream: '/dream', panitia: '/panitia', info: '/info',
+    hero: '/', stands: '/stand', dream: '/dream', panitia: '/panitia', stories: '/stories',
     kuis: '/kuis', kampus: '/kampus', 'campus-hunt': '/campus-hunt', denah: '/denah'
   };
   STANDS.forEach(function (b) {
     paths[b.id.toLowerCase()] = '/stand-' + b.id.slice(1);
   });
-  var localFile = location.protocol === 'file:' || /\/CAMPEX27\.html$/i.test(location.pathname);
+  var localFile = !!window.bundledStories || location.protocol === 'file:' || /\/CAMPEX27\.html$/i.test(location.pathname);
   function routeURL(id) {
     return (localFile ? location.pathname : paths[id]) + location.search + (localFile ? '#' + id : '');
   }
@@ -52,6 +52,7 @@
   }
   function currentRoute() {
     var legacy = location.hash.slice(1).toLowerCase();
+    if (legacy === 'info' || location.pathname === '/info') return 'stories';
     if (legacy === 'booths') return 'stands';
     if (legacy === 'expo-hunt') return 'campus-hunt';
     legacy = legacy.replace(/^b(?=[0-9]+$)/, 's');
@@ -208,37 +209,74 @@
   }
  
   // ============================================================
-  // INFO DAN HITUNG MUNDUR
+  // STORIES
   // ============================================================
-  function renderInfo() {
-    $('#eventContact').innerHTML = contactMarkup('btn ghost');
-    var date = new Date(CFG.date);
-    var items = CFG.info.map(function (item) {
-      if (item.l !== 'Tanggal' || !CFG.date || isNaN(date.getTime()) || item.v !== 'Segera diumumkan') return item;
-      return Object.assign({}, item, { v: date.toLocaleDateString('id-ID', {
-        timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
-      }) });
-    });
-    var pending = items.filter(function (item) { return item.v === 'Segera diumumkan'; });
-    if (pending.length === 2 && pending[0].l === 'Tanggal' && pending[1].l === 'Lokasi') {
-      items = [{ icon: pending[0].icon, l: 'Tanggal dan lokasi', v: pending[0].v }].concat(
-        items.filter(function (item) { return !pending.includes(item); })
-      );
+  function storyArticle(story, index) {
+    var article = document.createElement('article');
+    article.className = 'alumni-story';
+    var photo = document.createElement('img');
+    photo.loading = index ? 'lazy' : 'eager';
+    photo.decoding = 'async';
+    if (!index) photo.fetchPriority = 'high';
+    photo.alt = 'Foto ' + story.name;
+    photo.src = story.photo;
+    var figure = document.createElement('figure');
+    var frame = document.createElement('div');
+    frame.className = 'story-photo';
+    if (story.zoom) photo.style.setProperty('--zoom', story.zoom);
+    if (story.focusY != null) photo.style.setProperty('--focus-y', story.focusY + '%');
+    frame.append(photo);
+    figure.append(frame);
+    var content = document.createElement('div');
+    content.className = 'story-text';
+    function line(tag, style, value) {
+      var el = document.createElement(tag);
+      el.className = style;
+      el.textContent = value;
+      content.append(el);
+      return el;
     }
-    $('#infoCards').innerHTML = items.map(function (i) {
-      return '<div class="info-item"><div class="info-ic">' + i.icon + '</div><div><div class="info-l">' + esc(i.l) + '</div><div class="info-v">' + esc(i.v) + '</div></div></div>';
-    }).join('');
+    line('p', 'story-route', [story.pathway, story.year && 'Angkatan ' + story.year].filter(Boolean).join(' · '));
+    line('h2', 'story-name', story.name);
+    var campus = line('div', 'story-school', '');
+    var logo = D.campusLogo(story.university);
+    if (logo) campus.append(logo);
+    var label = document.createElement('div');
+    var university = document.createElement('strong');
+    university.textContent = story.university;
+    label.append(university, document.createElement('br'), story.major);
+    campus.append(label);
+    story.paragraphs.forEach(function (text) { line('p', 'story-body', text); });
+    article.append(figure, content);
+    return article;
   }
-  function tick() {
-    var box = $('#count'), t = CFG.date ? new Date(CFG.date).getTime() : NaN;
-    box.hidden = isNaN(t);
-    if (box.hidden) return;
-    var diff = Math.max(0, t - Date.now());
-    var v = { d: Math.floor(diff / 86400000), h: Math.floor(diff % 86400000 / 3600000), m: Math.floor(diff % 3600000 / 60000), s: Math.floor(diff % 60000 / 1000) };
-    Object.keys(v).forEach(function (k) { var n = box.querySelector('[data-u="' + k + '"]'); if (n) n.textContent = pad(v[k]); });
-    $('#countTitle').textContent = diff === 0 ? 'Hari-H! Yuk gabung' : 'Menuju Campus Expo';
+  var readingStories = false;
+  async function getStories() {
+    if (window.bundledStories) return window.bundledStories;
+    var response = await fetch('stories.json');
+    if (!response.ok) throw Error('Stories');
+    return response.json();
   }
- 
+  async function loadStories() {
+    if (readingStories || $('#storyFeed').children.length) return;
+    readingStories = true;
+    var feed = $('#storyFeed'), status = $('#storyStatus');
+    $('#storyRetry').hidden = true;
+    $('#storyEmpty').hidden = true;
+    status.textContent = 'Memuat cerita…';
+    try {
+      const rows = await getStories();
+      feed.replaceChildren(...rows.map(storyArticle));
+      status.textContent = '';
+      $('#storyEmpty').hidden = rows.length > 0;
+    } catch {
+      feed.replaceChildren();
+      status.textContent = 'Cerita belum bisa dimuat. Periksa koneksimu dan coba lagi.';
+      $('#storyRetry').hidden = false;
+    } finally { readingStories = false; }
+  }
+  $('#storyRetry').onclick = loadStories;
+
   // ============================================================
   // DAFTAR STAND
   // ============================================================
@@ -286,11 +324,6 @@
   // ============================================================
   // AKSI UMUM
   // ============================================================
-  function contactMarkup(className) {
-    var url = (CFG.askUrl || '').trim();
-    if (!/^https:\/\/[^/\s]+/i.test(url)) return '<span class="contact-note">Kontak panitia menyusul.</span>';
-    return '<a class="' + className + '" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Tanya Panitia</a>';
-  }
   function share() {
     var text = CFG.shareText;
     var url = location.href;
@@ -432,7 +465,7 @@
       {opacity:.14,transform:'translate3d('+(direction*6)+'vw,0,0)'},
       {opacity:1,transform:'translate3d(0,0,0)'}
     ],{duration:480,easing:'cubic-bezier(.2,.82,.25,1)'});
-    $$('.tile,.info-item,#committee .deck',page).slice(0,12).forEach(function(item,i){
+    $$('.tile,#committee .deck',page).slice(0,12).forEach(function(item,i){
       item.animate([{opacity:0,translate:'0 28px'},{opacity:1,translate:'0 0'}],
         {duration:400,delay:50+Math.min(i*38,245),fill:'backwards',easing:'cubic-bezier(.2,.82,.25,1)'});
     });
@@ -444,7 +477,7 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
-  renderHero(); renderRail(); renderInfo();
+  renderHero(); renderRail();
   renderTiles();
   renderQuiz();
   var socials = (CFG.socials || []).filter(function (s) { return s.url; });
@@ -458,8 +491,7 @@
     return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '" title="' + label + '">' + content + '</a>';
   }).join('');
   setupReveal();
-  tick();
-  if (!$('#count').hidden) setInterval(tick, 1000);
+
 
   var pages = $$('main > [data-page]');
   var navAnchors = $$('#navLinks a');
@@ -494,6 +526,7 @@
     if (id !== 'panitia' && $('#crewDialog').open) $('#crewDialog').close();
     S.route = id;
     if (id === 'hero') loadHomeArt();
+    if (id === 'stories') loadStories();
     if (id === 'dream' && !$('#dream-script') && !$('#dreamWall').shadowRoot) loadDream();
     pages.forEach(function (section) { section.hidden = section.dataset.page !== id; });
     navAnchors.forEach(function (link) {

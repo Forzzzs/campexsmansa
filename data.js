@@ -5,23 +5,12 @@
 // ============================================================
 window.EXPO = (function () {
  
-  // ---------- 1. Info acara ----------
+  // ---------- 1. Beranda ----------
   var CONFIG = {
     titleTop: 'Campus',
     titleBottom: 'Expo',
     desc: 'Ngobrol langsung dengan alumni tentang pilihan jurusan dan kehidupan di kampus.',
  
-    // Tanggal & jam acara untuk hitung mundur. Format: 'TAHUN-BULAN-TANGGALTJAM:MENIT:DETIK+07:00'
-    // Contoh: '2026-12-20T08:00:00+07:00'. Kosongkan = tampil "Segera diumumkan".
-    date: '',
- 
-    info: [
-      { icon: '📅', l: 'Tanggal', v: 'Segera diumumkan' },
-      { icon: '📍', l: 'Lokasi', v: 'Segera diumumkan' },
-      { icon: '🚶', l: 'Masuk', v: 'Langsung datang, tanpa daftar' }
-    ],
- 
-    askUrl: '',   // Tautan HTTPS resmi panitia. Jika kosong, tampilkan status kontak.
     shareTitle: 'CAMPEX ’27 · Campus Expo',
     shareText: 'Yuk ikut Campus Expo, ngobrol langsung sama kakak alumni soal jurusan & kuliah!',
  
