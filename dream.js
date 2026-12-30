@@ -80,7 +80,6 @@ root.innerHTML = `
         <p>Tempel mimpimu, dukung mimpi temanmu!</p>
         <nav aria-label="Dream Wall">
           <button class="primary compose"><i data-i="pen"></i>Tulis Mimpi</button>
-          <button id="help" class="clear"><i data-i="help"></i>Cara bermain</button>
         </nav>
       </div>
       <button id="summary" hidden aria-label="Tampilkan semua kampus">
@@ -96,12 +95,19 @@ root.innerHTML = `
       <div class="connection"><span id="status" role="status">Memuat kartu…</span>
       </div>
     </main>
-    <dialog id="write" aria-label="Tulis Mimpi">
+    <dialog id="write" aria-label="Tulis Mimpi" aria-describedby="warning">
       <div class="bar">
         <h2>Tulis Mimpi</h2>
         <button class="x" aria-label="Tutup"><i data-i="close"></i></button>
       </div>
       <form id="post">
+        <div class="notice" id="warning">
+          <i data-i="notice"></i>
+          <div>
+            <strong>Panitia bisa melihat nama yang kamu cantumkan.</strong>
+            Jangan pakai nama orang lain. Panitia dapat menghapus kartu yang berisi hinaan, kata kasar, atau foto tidak pantas.
+          </div>
+        </div>
         <div class="pair">
           <label
             >Nama panggilan<input
@@ -172,13 +178,7 @@ root.innerHTML = `
             <div id="stickers"></div>
           </div>
         </div>
-        <div class="notice" role="alert">
-          <i data-i="notice"></i>
-          <div>
-            <strong id="privacy">Sebelum mengirim</strong>
-            Siapa pun bisa melihat dan mengunduh kartu yang tampil. Hindari data pribadi. Gunakan foto yang boleh kamu bagikan.
-          </div>
-        </div>
+        <small id="privacy">Kartumu langsung tampil dan bisa diunduh siapa saja. Hindari data pribadi dan gunakan foto yang boleh kamu bagikan.</small>
         <p role="alert" id="error"></p>
         <button class="primary" id="send">
           <i data-i="send"></i>Tempel di Dream Wall
@@ -194,41 +194,9 @@ root.innerHTML = `
         </button>
       </div>
     </dialog>
-    <dialog id="guide" aria-label="Cara bermain">
-      <div class="bar">
-        <h2>Cara bermain</h2>
-        <button class="x" aria-label="Tutup"><i data-i="close"></i></button>
-      </div>
-      <ol>
-        <li>
-          Pilih <b>Tulis Mimpi</b>. Isi nama panggilan dan tulis mimpimu. Kalau
-          sudah punya kampus impian, ketik namanya.
-        </li>
-        <li>
-          Pilih warna dan stiker. Kamu juga bisa mengambil foto atau memilihnya
-          dari galeri.
-        </li>
-        <li>
-          Periksa lagi isinya, lalu pilih <b>Tempel di Dream Wall</b>. Hindari
-          data pribadi dan gunakan foto yang boleh kamu bagikan.
-        </li>
-        <li>
-          Ketuk kartu untuk membaca pesan lengkap atau mengunduhnya. Ketuk hati
-          untuk mendukung teman, atau nama kampus untuk melihat mimpi dengan
-          tujuan yang sama.
-        </li>
-      </ol>
-      <p class="moderator-note">
-        Ingin menghapus kartu? Hubungi panitia. Hanya admin yang bisa
-        menyembunyikan atau menghapus kartu.
-      </p>
-      <p id="guideInfo"></p>
-      <button class="primary compose">Tulis Mimpi</button>
-    </dialog>
     <div id="toast" role="status" hidden></div>
 `;
 const shapes = {
-  help: 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0 M9 9a3 3 0 1 1 4 3q-1 .5-1 2 M12 17h.01',
   pen: 'M14 5l5 5 M4 15 16 3q1.5-1.5 3 0l2 2q1.5 1.5 0 3L9 20l-6 1z M13 21h8',
   heart:
     'M20.7 5.8C18.4 3.3 14.3 3.6 12 6.4 9.6 3.6 5.6 3.3 3.3 5.8-.6 10.3 4.4 15.6 12 21 19.6 15.6 24.6 10.3 20.7 5.8Z',
@@ -479,7 +447,6 @@ new ResizeObserver(() => {
   const count = Number(getComputedStyle(wall).getPropertyValue('--cols'));
   if (loaded && count !== wall.childElementCount) render();
 }).observe(wall);
-$('#help').onclick = () => $('#guide').showModal();
 $$('dialog').forEach((d) => {
   d.querySelector('.x').onclick = () => d.close();
   d.onclick = (e) => {
@@ -610,10 +577,11 @@ async function toggle(r) {
     busy = false;
   }
 }
-$('#privacy').textContent = demo ? 'Kartu hanya tersimpan di perangkat ini.' : 'Kartumu langsung tampil di Dream Wall.';
-$('#guideInfo').textContent = demo
-  ? 'Versi offline. Kartu hanya tersimpan di browser ini.'
-  : 'Kartu bisa dilihat dan diunduh oleh pengunjung lain.';
+if (demo) {
+  $('#warning').hidden = true;
+  $('#write').removeAttribute('aria-describedby');
+  $('#privacy').textContent = 'Kartu hanya tersimpan di perangkat ini.';
+}
 function choices() {
   $('#colors').innerHTML = papers
     .map(
@@ -657,12 +625,11 @@ function choices() {
 }
 els.message.oninput = () =>
   ($('#count').textContent = els.message.value.length + '/250');
-function compose() {
-  $('#guide').close();
+$('.compose').onclick = () => {
   choices();
   dialog.showModal();
-}
-$$('.compose').forEach((b) => (b.onclick = compose));
+  dialog.scrollTop = 0;
+};
 function stop() {
   stream?.getTracks().forEach((t) => t.stop());
   stream = null;
