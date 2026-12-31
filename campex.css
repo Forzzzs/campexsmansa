@@ -113,7 +113,6 @@ body{padding-bottom:0}
  .scene-dialog .hero.in-stand .ctrls{top:65px}
 }
 @media(max-width:440px){
- #stands h1{font-size:1.95rem}
  .intro-stats>div{padding:0 20px}
  .intro-stats>div:first-child{padding-left:0}
  .scene-heading{left:10px;right:10px}
@@ -125,8 +124,27 @@ main > [data-page].sec { min-height: 67vh; }
 .nav-links a { white-space: nowrap; }
 .quiz .q-intro h3 { margin-bottom:18px; }
 #kuis { min-height:auto; padding-top:clamp(18px,2vw,32px); }
-#stands .sec-head {flex-wrap:wrap}
+#stands .sec-head {
+  flex-direction:column;text-align:center;gap:clamp(16px,1.5vw,20px);
+  margin:8px auto clamp(30px,3vw,48px);
+}
+#stands h1 {font-size:clamp(42px,6.1vw,86px);line-height:1.08;letter-spacing:-.07em}
+#stands h1 span {color:#7640c5}
+@supports (background-clip:text) or (-webkit-background-clip:text) {
+  #stands h1 span {
+    background:linear-gradient(115deg,#de3d89,#7640c5 65%,#5869da);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+}
+#stands .sec-head p {
+  max-width:52ch;margin:0;text-wrap:balance;color:#51476d;
+  font-size:clamp(15px,1.3vw,19px);font-weight:550;line-height:1.5;
+}
 #stands .sec-head .btn {min-height:44px;padding:12px 19px}
+@media(max-width:680px) {
+  #stands h1 {font-size:min(11.4vw,60px)}
+  #stands .sec-head p {font-size:14px}
+}
 @media(max-width:440px) {
   #stands .sec-head .btn {padding:10px 14px;font-size:.85rem}
 }
