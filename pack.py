@@ -10,7 +10,7 @@ def single(source):
     html=re.sub(r'<link rel="preload"[^>]*>\s*','',source)
     sheets=re.findall(r'<link rel="stylesheet" href="(.+?)">',html)
     scripts=re.findall(r'<script defer src="(.+?)"></script>',html)
-    assert sheets[:2]==['style.css','campex.css'] and scripts==['data.js','panitia.js','kampus.js','app.js','lanyard.js']
+    assert sheets[:2]==['style.css','campex.css'] and scripts==['data.js','panitia.js','kampus.js','app.js','lanyard.js','cursor.js']
     for file in sheets:
         html=html.replace('<link rel="stylesheet" href="'+file+'">','<style>\n'+(src/file).read_text()+'\n</style>')
     for file in scripts:

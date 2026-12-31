@@ -365,20 +365,36 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 /* Titik klik di ujung panah. Kursor sistem tetap tersedia untuk isian dan aksesibilitas. */
 @media (hover:hover) and (pointer:fine) and (forced-colors:none) {
   :root {
+    --deer-mode:normal;
+    --deer-grab:url(assets/cursor-hover.png) 2 2, grab;
     --deer-cursor:url(assets/cursor-normal.png) 2 2, auto;
     --deer-link:url(assets/cursor-hover.png) 2 2, pointer;
     --deer-drag:url(assets/cursor-drag.png) 2 2, grabbing;
+  }
+  :root.deer-moving {
+    --deer-cursor:none;
+    --deer-link:none;
+    --deer-grab:none;
+    --deer-drag:none;
   }
   :root, dialog, dialog::backdrop {cursor:var(--deer-cursor)}
   :root :is(a[href],button:enabled,summary,[role="button"],label[for]),
   :root #faq summary, :root #crewDialog .member, :root #crewCard button,
   :root #panitia button:enabled, :root #crewDialog button:enabled,
-  #sceneDialog .ex3.hover {cursor:var(--deer-link)}
+  #sceneDialog .ex3.hover {--deer-mode:link;cursor:var(--deer-link)}
   :root #idCard, #kampus .alma-stage, #sceneDialog .ex3 {
-    cursor:url(assets/cursor-hover.png) 2 2, grab;
+    --deer-mode:link;cursor:var(--deer-grab);
   }
   :root #idCard:active, #kampus .alma-stage:active, #sceneDialog .ex3.drag {
     cursor:var(--deer-drag);
   }
-  :is(input,textarea,[contenteditable="true"]) {cursor:auto}
+  :is(input,textarea,select,[contenteditable="true"]) {--deer-mode:system;cursor:auto}
+  button:disabled, iframe {--deer-mode:system}
 }
+
+#deerTrail {
+  position:fixed;inset:0 auto auto 0;margin:0;padding:0;border:0;
+  width:264px;height:264px;max-width:none;max-height:none;
+  background:transparent;pointer-events:none;user-select:none;
+}
+#deerTrail::backdrop {background:none;pointer-events:none}

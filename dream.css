@@ -1065,5 +1065,6 @@ dialog .x{width:40px;height:40px}
 
 @media (hover:hover) and (pointer:fine) and (forced-colors:none) {
   dialog, dialog::backdrop, #detail .card, .example .card {cursor:var(--deer-cursor,auto)}
-  button:enabled, a[href], .card, label[for] {cursor:var(--deer-link,pointer)}
+  button:enabled, a[href], .card, label[for] {--deer-mode:link;cursor:var(--deer-link,pointer)}
+  input, textarea, select, button:disabled {--deer-mode:system}
 }
