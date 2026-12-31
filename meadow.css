@@ -179,15 +179,13 @@ main>#event.sec:not(#kuis){
   gap:clamp(32px,6vw,92px);align-items:center;
 }
 .event-info{text-align:center;color:#2b254f}
-#event h2{font-size:clamp(3.4rem,5.9vw,5.5rem);line-height:1;letter-spacing:-.075em;font-weight:900}
-#event h2 span{display:block;color:#7743ba}
+#event h2{font-size:min(5vw,4.25rem);white-space:nowrap;line-height:1.1;letter-spacing:-.075em;font-weight:900}
+#event h2 span{color:#7743ba}
 @supports (background-clip:text) or (-webkit-background-clip:text){
-  #event h2 span{width:fit-content;margin:auto;padding-right:.06em;background:var(--brand);background-clip:text;-webkit-background-clip:text;color:transparent}
+  #event h2 span{padding-right:.06em;background:var(--brand);background-clip:text;-webkit-background-clip:text;color:transparent}
 }
 #event svg{width:1.22em;height:1.22em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.event-time,.event-location figcaption,.event-location span,.event-location a{display:flex;align-items:center;justify-content:center;gap:8px}
-.event-time{margin-top:18px;font-size:clamp(1rem,1.5vw,1.3rem);font-weight:700}
-.event-time svg{color:#8245bf}
+.event-location figcaption,.event-location span,.event-location a{display:flex;align-items:center;justify-content:center;gap:8px}
 .event-count{
   max-width:460px;margin:clamp(22px,2.4vw,36px) auto 0;padding-top:clamp(18px,2vw,30px);
   border-top:1px solid #68378b33;display:grid;grid-template-columns:repeat(4,1fr);
@@ -211,7 +209,7 @@ main>#event.sec:not(#kuis){
 @media(max-width:820px){
   main>#event.sec:not(#kuis){padding:clamp(70px,13vw,100px) 0 32px}
   #event .wrap{grid-template-columns:1fr;max-width:640px}
-  #event h2{font-size:clamp(2.9rem,12.6vw,4rem)}
+  #event h2{font-size:min(12vw,4.25rem)}
   .event-map{height:clamp(220px,62vw,320px);border-radius:19px}
   .event-location figcaption,.event-location a{font-size:clamp(.8rem,3.55vw,1rem);gap:4px}
 }
