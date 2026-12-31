@@ -4,7 +4,7 @@ import re, json
 root=Path(__file__).resolve().parent
 src=root
 def data(path):
-    mime={'png':'image/png','webp':'image/webp','woff':'font/woff','woff2':'font/woff2','svg':'image/svg+xml'}[path.suffix[1:]]
+    mime={'gz':'application/gzip','png':'image/png','webp':'image/webp','woff':'font/woff','woff2':'font/woff2','svg':'image/svg+xml'}[path.suffix[1:]]
     return 'data:'+mime+';base64,'+b64encode(path.read_bytes()).decode()
 def single(source):
     html=re.sub(r'<link rel="preload"[^>]*>\s*','',source)
@@ -15,6 +15,11 @@ def single(source):
         html=html.replace('<link rel="stylesheet" href="'+file+'">','<style>\n'+(src/file).read_text()+'\n</style>')
     for file in scripts:
         js=(src/file).read_text()
+        if file=='kampus.js':
+            jackets=[['assets/alma-%02d.webp'%i,'assets/jas-%02d.glb.gz'%i] for i in range(1,47)]
+            js=re.sub(r'const jackets = campuses.map.*?\n  }\);','const jackets = '+json.dumps(jackets)+';',js,flags=re.S)
+            viewer=(src/'almamater.js').read_text().replace('export async function loadJacket','window.bundledJacket = async function',1)
+            js=viewer+';\n'+js
         if file=='app.js':
             stories=json.loads((src/'stories.json').read_text())
             js='window.bundledStories = '+json.dumps(stories,ensure_ascii=False).replace('</','<\\/')+';\n'+js

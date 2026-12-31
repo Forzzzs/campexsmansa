@@ -150,7 +150,7 @@ async function api(req,res,q){
   }else fail(400,'Tindakan tidak tersedia.');
   json(res,{ok:true});
 }
-const types={'.json':'application/json','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const types={'.gz':'application/gzip','.json':'application/json','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const routes=require('../vercel.json');
 function routePattern(r){return new RegExp('^'+r.source.replace(':number','')+'$')}
 const rules=routes.rewrites.map(r=>[routePattern(r),r.destination]);
@@ -172,7 +172,7 @@ createServer(async(req,res)=>{
     }
     for(const [pattern,target] of rules)if(pattern.test(page)){page=target;break}
     if(page.endsWith('.json')&&page!=='/stories.json')fail(404,'Tidak ditemukan.');
-    if(!/^\/(assets\/((panitia|stories)\/)?)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(page))fail(404,'Tidak ditemukan.');
+    if(!/^\/(assets\/((panitia|stories)\/)?)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(page) && !/^\/assets\/jas-\d{2}\.glb\.gz$/.test(page))fail(404,'Tidak ditemukan.');
     const type=types[path.extname(page)],file=path.join(web,page);
     if(!type||!fs.existsSync(file))fail(404,'Tidak ditemukan.');
     res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});
