@@ -491,7 +491,7 @@
     var label = esc(s.label + ' ' + s.handle);
     var icon = s.label.toLowerCase();
     var content = ['instagram', 'tiktok'].includes(icon)
-      ? '<svg width="28" height="28" aria-hidden="true"><use href="#i-' + icon + '"/></svg><span>' + esc(s.handle) + '</span>'
+      ? '<svg width="32" height="32" aria-hidden="true"><use href="#i-' + icon + '"/></svg>'
       : esc(s.label);
     return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '" title="' + label + '">' + content + '</a>';
   }).join('');
