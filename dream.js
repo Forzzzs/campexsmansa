@@ -425,7 +425,7 @@ function render(append = false) {
     const example = card({author:'',school:'Kampus impian',message:'',color:4,sticker:5,created_at:new Date().toISOString(),likes:0,liked:false},0,true);
     example.querySelector('.by').remove();
     example.querySelector('.message').remove();
-    example.querySelector('.like').replaceWith(Object.assign(document.createElement('span'), {textContent:'Campex 2027'}));
+    example.querySelector('.like').replaceWith(Object.assign(document.createElement('span'), {textContent:'Campex 27'}));
     empty.querySelector('.example').append(example);
   }
   if (detail.open) {
@@ -1155,7 +1155,7 @@ $('#download').onclick = async () => {
 
     ctx.restore();
     const link = document.createElement('a');
-    link.download = 'DreamPass-Campex-2027.png';
+    link.download = 'DreamPass-Campex-27.png';
     link.href = c.toDataURL('image/png');
     link.click();
   } catch (e) {

@@ -1,4 +1,4 @@
-# Campex 2027 · Campus Expo
+# Campex 27 · Campus Expo
 
 [Campus Expo 2027 SMA Negeri 1 Gresik](https://campexsmansa.id) memuat denah stand 3D, direktori kampus, kuis jurusan, profil panitia, dan Wall of Dream.
 

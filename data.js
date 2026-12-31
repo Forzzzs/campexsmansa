@@ -11,7 +11,7 @@ window.EXPO = (function () {
     titleBottom: 'Expo',
     desc: 'Blend Your Passion, Find Your Campus',
  
-    shareTitle: 'Campex 2027 · Campus Expo',
+    shareTitle: 'Campex 27 · Campus Expo',
     shareText: 'Yuk ikut Campus Expo, ngobrol langsung sama kakak alumni soal jurusan & kuliah!',
  
     // Link media sosial di bagian bawah (kosongkan url untuk menyembunyikan)
