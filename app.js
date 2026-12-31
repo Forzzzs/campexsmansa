@@ -475,6 +475,65 @@
         {duration:400,delay:50+Math.min(i*38,245),fill:'backwards',easing:'cubic-bezier(.2,.82,.25,1)'});
     });
   }
+  function setupEvent() {
+    const info = $('.event-info');
+    const clock = $('.event-count');
+    const fields = $$('b', clock);
+    const start = Date.parse($('#eventDate time').dateTime);
+    const map = $('.event-map');
+    let timer, mapTimer, visible = false;
+    // Sisihkan ruang jam sejak awal agar peta tidak bergeser ketika digulir.
+    clock.hidden = !(start > Date.now());
+
+    function updateClock() {
+      clearTimeout(timer);
+      if (!visible || document.hidden) return;
+      const left = start - Date.now();
+      clock.hidden = !(left > 0);
+      if (clock.hidden) return;
+      const seconds = Math.ceil(left / 1000);
+      const parts = [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24,
+        Math.floor(seconds / 60) % 60, seconds % 60];
+      fields.forEach((field, i) => {
+        const value = pad(parts[i]);
+        if (field.textContent !== value) field.textContent = value;
+      });
+      timer = setTimeout(updateClock, (left - 1) % 1000 + 1);
+    }
+
+    // Tunda pembuatan iframe agar Google Maps tidak dimuat saat membuka Home.
+    function loadMap() {
+      const template = $('template', map);
+      map.replaceChild(template.content, template);
+    }
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.target === info) {
+            visible = entry.isIntersecting;
+            updateClock();
+          } else {
+            // Lewati unduhan jika pengunjung hanya menggulir melewati lokasi.
+            clearTimeout(mapTimer);
+            if (entry.isIntersecting) {
+              mapTimer = setTimeout(() => {
+                observer.unobserve(map);
+                loadMap();
+              }, 250);
+            }
+          }
+        }
+      });
+      observer.observe(info);
+      observer.observe(map);
+    } else {
+      visible = true;
+      updateClock();
+      loadMap();
+    }
+    document.addEventListener('visibilitychange', updateClock);
+  }
+
   function setupReveal() {
     var els = $$('.sec:not(#kuis) .rv');
     if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('in'); }); return; }
@@ -496,6 +555,7 @@
     return '<a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + label + '" title="' + label + '">' + content + '</a>';
   }).join('');
   setupReveal();
+  setupEvent();
 
 
   var pages = $$('main > [data-page]');

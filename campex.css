@@ -14,7 +14,6 @@ body{padding-bottom:0}
 .nav-in{display:flex;align-items:center;justify-content:space-between;gap:24px;height:100%}
 .wordmark{display:inline-flex;gap:9px;align-items:center;font-size:1.58rem;line-height:1;font-weight:900;letter-spacing:-.08em;color:var(--text)}
 
-.brand-year{margin-left:4px;color:var(--green)}
 .nav-links{margin:0;align-items:center;gap:clamp(5px,1.4vw,23px)}
 .nav-links a,.nav-more summary{font-size:.875rem;font-weight:500;color:var(--text-2);display:flex;align-items:center;gap:6px;cursor:pointer;transition:color .18s}
 .nav-links a{padding:6px 8px;border-radius:0}
@@ -194,7 +193,7 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 .wordmark>span,.welcome-name,.splash .intro h1{
   background:var(--brand);background-clip:text;-webkit-background-clip:text;color:transparent;-webkit-text-fill-color:transparent
 }
-.wordmark .brand-year,.intro h1>span{color:inherit}
+.intro h1>span{color:inherit}
 .nav-links a.on{font-weight:800;color:#5332af}
 .nav-links a.on:after{content:"";position:absolute;bottom:3px;left:8px;right:8px;height:2px;background:var(--brand)}
 .nav-burger{background:transparent;border:0}

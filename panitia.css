@@ -96,7 +96,6 @@ body:has(#crewDialog[open]) {overflow:hidden}
 #crewDialog .profile {transform:rotateY(180deg);transition:box-shadow .2s}
 #crewDialog .crew-heading{text-align:center;max-width:100%;width:100%}
 #crewDialog .crew-heading h2{margin:auto}
-#crewDialog .leader-name{color:var(--text-2);font-size:clamp(.8rem,1.6dvh,1rem);margin:6px auto 0;font-weight:700}
 #crewDialog .member{cursor:zoom-in}
 #crewDialog .member:hover .profile{box-shadow:0 0 0 3px #a992ed}
 #crewCard{

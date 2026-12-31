@@ -12,7 +12,6 @@ const title = modal.querySelector('h2');
 const close = modal.querySelector('.close');
 const detail = document.getElementById('crewCard');
 const detailImage = detail.querySelector('img');
-const leaderName = modal.querySelector('.leader-name');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 const icon = id => '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#'+id+'"/></svg>';
 const layers = '<span class="layer"></span>'.repeat(3);
@@ -110,7 +109,6 @@ detail.onclose = () => detailImage.removeAttribute('src');
 function renderMembers(d) {
   const total = d.members.length;
   title.textContent = d.name;
-  leaderName.textContent = d.role+' · '+d.head.name;
   stage.classList.toggle('many', total > 8);
   stage.classList.toggle('large', total > 16);
   stage.classList.toggle('medium', total >= 5 && total <= 8);
