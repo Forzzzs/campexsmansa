@@ -91,7 +91,7 @@ window.EXPO = (function () {
     divisions: [
       {
         preview: 'assets/panitia/do-preview.webp',
-        code: 'DO', name: 'Daily Organization', desc: '',
+        code: 'DO', name: 'Daily Organizer', desc: '',
         role: 'Project Officer',
         head: { name: "ACHMAD DANENDRA P.", art: "assets/panitia/do-01.webp" },
         members: [
@@ -127,7 +127,7 @@ window.EXPO = (function () {
       },
       {
         preview: 'assets/panitia/snl-preview.webp',
-        code: 'SNL', name: 'Security and Logistic', desc: 'Mengatur perlengkapan, penataan lokasi, dan keamanan acara.',
+        code: 'SNL', name: 'Security & Logistic', desc: 'Mengatur perlengkapan, penataan lokasi, dan keamanan acara.',
         role: 'Koordinator',
         head: { name: "RADITYA RAEZA ARHAM", art: "assets/panitia/snl-01.webp" },
         members: [
@@ -166,7 +166,7 @@ window.EXPO = (function () {
       },
       {
         preview: 'assets/panitia/mnp-preview.webp',
-        code: 'MNP', name: 'Media and Publication', desc: 'Menyiapkan publikasi, konten media sosial, dan dokumentasi.',
+        code: 'MNP', name: 'Media Publication', desc: 'Menyiapkan publikasi, konten media sosial, dan dokumentasi.',
         role: 'Koordinator',
         head: { name: "PUTRI RAIHANAH M.A.", art: "assets/panitia/mnp-01.webp" },
         members: [
@@ -193,7 +193,7 @@ window.EXPO = (function () {
       },
       {
         preview: 'assets/panitia/wd-preview.webp',
-        code: 'WD', name: 'Web Development', desc: 'Mengembangkan dan mengelola website CAMPEX.',
+        code: 'WD', name: 'Web Developer', desc: 'Mengembangkan dan mengelola website CAMPEX.',
         role: 'Koordinator',
         head: { name: "ABDUL HARIST S.P", art: "assets/panitia/wd-01.webp" },
         members: [
@@ -332,7 +332,7 @@ window.EXPO = (function () {
     stand(9, 'Teknik', '#183983', ['02'], [
       'S1 Teknik Kimia',
       'S1 Teknik Industri',
-      'FTI-SP',
+      'Fakultas Teknologi Industri – Sains dan Proses',
       'D4 Teknologi Rekayasa Kimia Industri',
       'D4 Teknologi Kimia Industri',
       'Teknik Logistik',

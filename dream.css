@@ -1022,7 +1022,7 @@ video {
 .plane path:first-child{stroke:#a482cf}
 .glints{width:17%;top:12%;right:104%}
 .plane{width:31%;left:104%}
-.hero p{color:#51476d;text-shadow:none;font-weight:550;font-size:clamp(15px,1.3vw,19px);margin:20px auto}
+.hero p{color:#51476d;text-shadow:none;font-weight:550;font-size:clamp(15px,1.3vw,19px);margin:clamp(24px,2.4vw,34px) auto 20px}
 nav{justify-content:center}
 .primary,.white{min-height:46px;padding:12px 20px;border-radius:40px;font-size:15px;line-height:1.25;box-shadow:0 4px 14px #5643971a;text-shadow:none}
 .primary{background:linear-gradient(110deg,#cc307d,#703cc2);color:white}
@@ -1048,8 +1048,8 @@ dialog .x{width:40px;height:40px}
 .notice{background:#fff2f7;color:#6f3056}
 #large .card{filter:drop-shadow(0 8px 16px #19204433)}
 @media(max-width:680px){
-  .hero h1{font-size:min(11.4vw,60px)}
-  .hero p{margin:17px auto;font-size:14px}
+  .hero h1{font-size:min(10.2vw,60px)}
+  .hero p{margin:22px auto 17px;font-size:14px}
   .hero{margin:6px auto 30px}
   .plane{left:101%;width:27%}
   .glints{right:102%}

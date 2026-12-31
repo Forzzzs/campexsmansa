@@ -411,7 +411,7 @@
   function setMenu(open) {
     links.classList.toggle('open', open);
     burger.setAttribute('aria-expanded', String(open));
-    burger.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
   }
   burger.addEventListener('click', function () { setMenu(!links.classList.contains('open')); });
   links.addEventListener('click', function (e) {
@@ -508,7 +508,7 @@
     dreamLoading = true;
     var status = $('.dream-loading p', host);
     var retry = $('.dream-loading button', host);
-    status.textContent = 'Memuat Dream Wall…';
+    status.textContent = 'Memuat Wall of Dream…';
     retry.hidden = true;
     var timer;
     try {
@@ -538,7 +538,7 @@
         fresh.appendChild($('.dream-loading', host));
         host.replaceWith(fresh);
       }
-      status.textContent = 'Dream Wall belum berhasil dimuat.';
+      status.textContent = 'Wall of Dream belum berhasil dimuat.';
       retry.hidden = false;
       retry.onclick = loadDream;
     } finally {

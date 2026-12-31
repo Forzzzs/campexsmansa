@@ -216,6 +216,6 @@ export default async function handler(req,res){
   catch(error){
     const status=Number.isInteger(error.status)&&error.status>=400&&error.status<500?error.status:503;
     if(status===503)console.error('Dream API',error.constructor?.name || error.name,error.code||'storage');
-    return res.status(status).json({error:status===503?'Dream Wall belum bisa diakses. Coba lagi sebentar.':error.message});
+    return res.status(status).json({error:status===503?'Wall of Dream belum bisa diakses. Coba lagi sebentar.':error.message});
   }
 }

@@ -45,9 +45,8 @@ root.innerHTML = `
             />
           </svg>
           <h1 lang="en">
-            Dream
-            <span
-              >Wall<svg aria-hidden="true" viewBox="0 0 242 28">
+            Wall of
+            <span>Dream<svg aria-hidden="true" viewBox="0 0 242 28">
                 <path
                   d="M4 19Q107 -4 237 9Q238 12 221 13Q97 11 5 25Z"
                   fill="#ffdc52"
@@ -78,15 +77,15 @@ root.innerHTML = `
             </g>
           </svg>
         </div>
-        <p>Tempel mimpimu, dukung mimpi temanmu!</p>
-        <nav aria-label="Dream Wall">
+        <p>Torehkan harapan, wujudkan impian</p>
+        <nav aria-label="Wall of Dream">
           <button class="primary compose"><i data-i="pen"></i>Tulis Mimpi</button>
         </nav>
       </div>
       <button id="summary" hidden aria-label="Tampilkan semua kampus">
         <span></span><i data-i="close"></i>
       </button>
-      <div id="wall" aria-label="Dinding mimpi"></div>
+      <div id="wall" aria-label="Wall of Dream"></div>
       <div class="nothing" hidden></div>
       <div class="more">
         <button id="more" class="white" hidden>
@@ -180,10 +179,10 @@ root.innerHTML = `
             <div id="stickers"></div>
           </div>
         </div>
-        <small id="privacy">Kartumu langsung tampil dan bisa diunduh siapa saja. Hindari data pribadi dan gunakan foto yang boleh kamu bagikan.</small>
+        <small id="privacy">Kartumu akan langsung ditampilkan di halaman utama Wall of Dream. Hindari memasukkan informasi pribadi ke dalam unggahan foto.</small>
         <p role="alert" id="error"></p>
         <button class="primary" id="send">
-          <i data-i="send"></i>Tempel di Dream Wall
+          <i data-i="send"></i>Tempel di Wall of Dream
         </button>
       </form>
     </dialog>
@@ -555,7 +554,7 @@ async function refresh() {
     if (!loaded) {
       $('.nothing').hidden = false;
       $('.nothing').innerHTML =
-        '<p>Dream Wall belum terhubung.</p><button class="white">Coba lagi</button>';
+        '<p>Wall of Dream belum terhubung.</p><button class="white">Coba lagi</button>';
       $('.nothing button').onclick = refresh;
     }
   }
@@ -859,7 +858,7 @@ form.onsubmit = async (e) => {
   } finally {
     sending = false;
     $('#send').disabled = false;
-    $('#send').innerHTML = icon('send') + 'Tempel di Dream Wall';
+    $('#send').innerHTML = icon('send') + 'Tempel di Wall of Dream';
   }
 };
 window.addEventListener('pagehide', () => {

@@ -51,14 +51,14 @@
 
 <!-- NAVIGASI ATAS -->
 <header class="nav" id="nav"><div class="nav-in">
-  <a class="wordmark" href="/" data-route="hero" aria-label="CAMPEX 27, Beranda"><img class="deer" width="26" height="42" src="assets/mark.webp" alt=""><span>CAMPEX<span class="brand-year">’27</span></span></a>
-  <button class="nav-burger" id="navBurger" aria-label="Buka menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
-  <nav class="nav-links" id="navLinks" aria-label="Menu utama">
+  <a class="wordmark" href="/" data-route="hero" aria-label="CAMPEX 27, Home"><img class="deer" width="26" height="42" src="assets/mark.webp" alt=""><span>CAMPEX<span class="brand-year">’27</span></span></a>
+  <button class="nav-burger" id="navBurger" lang="en" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks"><span></span><span></span><span></span></button>
+  <nav class="nav-links" id="navLinks" lang="en" aria-label="Main menu">
     <span id="navPill" aria-hidden="true"></span>
-    <a href="/" data-route="hero" class="on" aria-current="page">Beranda</a>
-    <a href="/stand" data-route="stands">Lineup Stand</a>
-    <a href="/dream" data-route="dream" lang="en">Dream</a>
-    <a href="/panitia" data-route="panitia">Panitia</a>
+    <a href="/" data-route="hero" class="on" aria-current="page">Home</a>
+    <a href="/stand" data-route="stands">Stand Lineup</a>
+    <a href="/dream" data-route="dream" lang="en">Wall of Dream</a>
+    <a href="/panitia" data-route="panitia">Crew</a>
     <a href="/stories" data-route="stories" lang="en">Stories</a>
   </nav>
 </div></header>
@@ -183,7 +183,7 @@
   <div class="sky" aria-hidden="true"></div>
   <div class="wrap">
     <div class="sec-head rv">
-      <h1>Lineup <span>Stand</span></h1>
+      <h1 lang="en">Stand <span>Lineup</span></h1>
       <p>Pilih stand yang ingin dituju untuk melihat informasi jurusan dan lokasinya dalam denah 3D.</p>
       <button class="btn" data-act="gohero" aria-haspopup="dialog" aria-controls="sceneDialog">
         <svg class="ui-icon" aria-hidden="true"><use href="#i-cube"/></svg>Denah 3D
@@ -213,7 +213,7 @@
   </svg>
   <div class="wrap rv">
     <div class="sec-head"><h2 id="huntTitle">Campus <span>Hunt</span></h2></div>
-    <p>Minta kode 5 digit dari penjaga stand yang kamu kunjungi. Pilih kelasmu di Campus Hunt, lalu tukarkan kode untuk mengumpulkan poin.</p>
+    <p>Minta kode unik dari setiap stand yang telah kamu kunjungi, pilih kelasmu, lalu tukarkan untuk mengumpulkan poin dan menang!</p>
     <a class="btn" href="https://expohunt-beta.vercel.app/" target="_blank" rel="noopener noreferrer">
       <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
         <circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7z"/>
@@ -235,7 +235,7 @@
     <h2 id="faqTitle">Pertanyaan <span>umum</span></h2>
     <div class="faq-list">
       <details>
-        <summary>Di Campus Expo SMANSA ada apa aja?</summary>
+        <summary lang="en">What's on Campex 2027?</summary>
         <p>Ada 12 stand jurusan yang bisa kamu kunjungi. Di tiap stand, kamu bisa ketemu kakak-kakak alumni SMANSA yang sekarang kuliah di bidang itu.</p>
       </details>
       <details>
@@ -243,11 +243,11 @@
         <p>Boleh banget! Kakak-kakak dari angkatan lain juga kami tunggu, ya!</p>
       </details>
       <details>
-        <summary>Info apa aja yang bisa aku dapat?</summary>
+        <summary lang="en">What kind of information can I get from Campex 2027?</summary>
         <p>Kamu bisa ngobrol sama kakak-kakak alumni soal jalur masuk, suasana kampus, sampai tugas kuliah. Mau tanya “Kak, dulu belajarnya gimana biar lolos?” juga boleh. Cerita mereka bisa kamu baca di <a href="/stories" data-route="stories">Stories</a>.</p>
       </details>
       <details>
-        <summary>Aku masih bingung pilih jurusan. Mampir ke stand mana dulu, ya?</summary>
+        <summary lang="en">I'm feeling confused about choosing a major. Which booth should I visit first?</summary>
         <p>Coba isi <a href="/kuis" data-route="kuis">Kuis Jurusan</a> dulu. Dari tiga bidang yang muncul, pilih yang paling bikin kamu penasaran. Mulai dari stand itu aja.</p>
       </details>
     </div>
@@ -270,11 +270,11 @@
     <button id="storyRetry" class="btn" hidden>Coba lagi</button>
   </div>
 </section>
-<section class="sec" id="dream" data-page="dream" aria-label="Dream Wall" hidden>
+<section class="sec" id="dream" data-page="dream" aria-label="Wall of Dream" hidden>
   <div class="sky" aria-hidden="true"></div>
   <div id="dreamWall">
     <div class="dream-loading">
-      <p role="status">Memuat Dream Wall…</p>
+      <p role="status">Memuat Wall of Dream…</p>
       <button type="button" class="btn" hidden>Coba lagi</button>
     </div>
   </div>
@@ -334,17 +334,17 @@
 <footer class="foot">
   <div class="foot-in">
     <div class="foot-main">
-      <a class="wordmark" href="/" data-route="hero" aria-label="Campus Expo 2027, Beranda">
+      <a class="wordmark" href="/" data-route="hero" aria-label="Campus Expo 2027, Home">
         <img class="deer" width="26" height="42" src="assets/mark.webp" alt="">
         <span>CAMPEX<span class="brand-year">’27</span></span>
       </a>
       <p lang="en">Blend Your Passion, Find Your Campus</p>
     </div>
-    <nav class="foot-nav" aria-label="Navigasi footer">
-      <a href="/" data-route="hero"><span>Beranda</span></a>
-      <a href="/stand" data-route="stands"><span>Lineup Stand</span></a>
-      <a href="/dream" data-route="dream" lang="en"><span>Dream</span></a>
-      <a href="/panitia" data-route="panitia"><span>Panitia</span></a>
+    <nav class="foot-nav" lang="en" aria-label="Footer navigation">
+      <a href="/" data-route="hero"><span>Home</span></a>
+      <a href="/stand" data-route="stands"><span>Stand Lineup</span></a>
+      <a href="/dream" data-route="dream" lang="en"><span>Wall of Dream</span></a>
+      <a href="/panitia" data-route="panitia"><span>Crew</span></a>
       <a href="/stories" data-route="stories" lang="en"><span>Stories</span></a>
     </nav>
     <div class="foot-social" role="group" aria-labelledby="footSocialTitle">

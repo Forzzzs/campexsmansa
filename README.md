@@ -1,6 +1,6 @@
 # CAMPEX ’27 · Campus Expo
 
-[Campus Expo 2027 SMA Negeri 1 Gresik](https://campexsmansa.id) memuat denah stand 3D, direktori kampus, kuis jurusan, profil panitia, dan Dream Wall.
+[Campus Expo 2027 SMA Negeri 1 Gresik](https://campexsmansa.id) memuat denah stand 3D, direktori kampus, kuis jurusan, profil panitia, dan Wall of Dream.
 
 ## Menjalankan situs di komputer
 
@@ -11,7 +11,7 @@ npm ci --prefix server
 node server/start.cjs
 ```
 
-Buka [Beranda](http://localhost:3000/), [Dream Wall](http://localhost:3000/dream), atau [Panel admin](http://localhost:3000/dream/admin).
+Buka [Home](http://localhost:3000/), [Wall of Dream](http://localhost:3000/dream), atau [Panel admin](http://localhost:3000/dream/admin).
 
 Server membuat database SQLite khusus Dream di `../dream-private`. Instalasi baru memiliki database kosong dan sandi acak sendiri. Simpan `Sandi-Dream.txt` di tempat pribadi. Setelah menyimpan sandi di pengelola kata sandi, Anda bisa mengeluarkan berkas itu dari direktori. Server memeriksa sandi dengan scrypt dan menggunakan cookie HttpOnly untuk sesi delapan jam. Logout atau memulai ulang server mengakhiri sesi. Server hanya menyajikan berkas web yang diizinkan dan tidak menyajikan direktori data.
 
@@ -27,15 +27,15 @@ Jalankan `python pack.py` untuk membuat `CAMPEX27.html`. Berkas ini berisi versi
 
 - Saat beranda digulir, awan, bukit, dan pepohonan bergerak dengan kecepatan berbeda. Garis di bawah navigasi menunjukkan posisi gulir. Tulisan “Campus Expo” dan “SMA Negeri 1 Gresik” bergerak terus. Jika pengurangan gerakan aktif di perangkat, teks ditampilkan statis.
 - **Campus Showcase** menampilkan 46 kampus dalam dua baris. Pilih **Lihat semua kampus** untuk mencari nama atau singkatan. Animasi berhenti di luar layar dan saat daftar dibuka. Jika pengurangan gerakan diaktifkan, kedua baris dapat digeser secara manual.
-- **Dream** menampilkan Dream Wall. Ketuk Tulis Mimpi untuk membuat kartu. Foto boleh diambil dari kamera atau galeri. Foto dipotong di tengah dengan rasio 3:2 lalu dikompres hingga maksimal 960 × 640 piksel dan 120 KB. Versi mini di dinding maksimal 360 piksel dan 24 KB. Pengunjung dapat mendukung, menyaring berdasarkan kampus, atau mengunduh kartu PNG.
+- **Wall of Dream** menampilkan kartu mimpi pengunjung. Ketuk Tulis Mimpi untuk membuat kartu. Foto boleh diambil dari kamera atau galeri. Foto dipotong di tengah dengan rasio 3:2 lalu dikompres hingga maksimal 960 × 640 piksel dan 120 KB. Versi mini di dinding maksimal 360 piksel dan 24 KB. Pengunjung dapat mendukung, menyaring berdasarkan kampus, atau mengunduh kartu PNG.
 - Di `/dream/admin`, masuk menggunakan sandi admin. Kartu yang dikirim langsung tampil. Cari berdasarkan nama, isi, atau kampus. Menyembunyikan kartu juga membatasi akses ke fotonya. Menghapus kartu menghapus foto dan dukungan. Salinan yang sudah diunduh pengunjung tetap berada di perangkat mereka.
 
-- Saat Beranda dibuka, kartu Exhibitor turun, berayun, lalu berpindah ke samping judul. Ketuk layar atau tekan Escape untuk masuk. Tautan langsung ke bagian lain dan mode pengurangan gerakan melewati pembuka.
+- Saat **Home** dibuka, kartu Exhibitor turun, berayun, lalu berpindah ke samping judul. Ketuk layar atau tekan Escape untuk masuk. Tautan langsung ke bagian lain dan mode pengurangan gerakan melewati pembuka.
 - Seret kartu Exhibitor dengan mouse atau jari lalu lepaskan. Klik, ketuk, atau tekan Enter untuk melihat QR Instagram @campexsmansa.
 - Pilih **Jelajahi Expo 3D**. Seret untuk memutar, gulir atau cubit untuk memperbesar. Pilih tenda atau nomor untuk membuka detail. Gunakan tombol di panel atau panah kiri dan kanan untuk berpindah stand. Tekan Escape untuk menutup denah.
-- Di menu **Panitia**, pilih tumpukan kartu untuk membuka satu divisi. Ketuk kartu anggota untuk memperbesar dan ketuk lagi untuk menutupnya. Pilih kartu pimpinan bertanda **PO** atau **KO**, tekan tombol tutup, atau gunakan Escape untuk kembali. Efek suara kartu aktif saat tumpukan dibuka. Pada layar pendek, gulir untuk melihat seluruh anggota.
+- Di menu **Crew**, pilih tumpukan kartu untuk membuka satu divisi. Ketuk kartu anggota untuk memperbesar dan ketuk lagi untuk menutupnya. Pilih kartu pimpinan bertanda **PO** atau **KO**, tekan tombol tutup, atau gunakan Escape untuk kembali. Efek suara kartu aktif saat tumpukan dibuka. Pada layar pendek, gulir untuk melihat seluruh anggota.
 - Di ponsel, buka menu lalu tekan Tab untuk masuk ke daftar tautan. Escape mengembalikan fokus ke tombol menu.
-- **Lineup Stand** menyediakan kartu dan tombol **Denah 3D**. Jika WebGL tidak tersedia, pilih nomor stand untuk melihat detailnya.
+- **Stand Lineup** menyediakan kartu dan tombol **Denah 3D**. Jika WebGL tidak tersedia, pilih nomor stand untuk melihat detailnya.
 - Gunakan `/`, `/stand`, `/dream`, `/panitia`, `/stories`, `/kampus`, `/kuis`, `/campus-hunt`, `/denah`, dan `/stand-1` sampai `/stand-12`. Tautan lama seperti `/info`, `/booth`, `/booth-3`, `/expo-hunt`, `/#booths` dan `/#b3` tetap membuka halaman yang sama. File HTML offline memakai tautan dengan tanda pagar agar navigasi bisa berjalan tanpa server. Tautan media sosial memerlukan internet.
 
 ## Penyesuaian
@@ -59,4 +59,4 @@ Desain kartu Exhibitor mengikuti materi panitia. Logo sekolah dan rusa memakai b
 
 Data, tata letak dua baris dan gedung berasal dari CAMPEX27_Pemulihan.zip. Efek WebGL mengacu pada campexpurposes, booth3d.js, revisi 2ca699767db9fffcdc02d2e4162b70ff65f0627b. Interaksi kartu mengacu pada lanyard.mp4. Palet dan tekstur mengikuti referensi putih Campus Expo 2027.
 
-Konsep Meet the Crew, sembilan desain asli, jumlah kartu, dan efek suara berasal dari CAMPEX27_Panitia.zip. Ejaan Daily Organizer pada desain dan Daily Organization pada judul mengikuti berkas yang dikirim.
+Konsep Meet the Crew, sembilan desain asli, jumlah kartu, dan efek suara berasal dari CAMPEX27_Panitia.zip. Nama divisi mengikuti tulisan pada kartu panitia.
