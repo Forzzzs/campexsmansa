@@ -214,19 +214,24 @@
   function storyArticle(story, index) {
     var article = document.createElement('article');
     article.className = 'alumni-story';
-    var photo = document.createElement('img');
-    photo.loading = index ? 'lazy' : 'eager';
-    photo.decoding = 'async';
-    if (!index) photo.fetchPriority = 'high';
-    photo.alt = 'Foto ' + story.name;
-    photo.src = story.photo;
-    var figure = document.createElement('figure');
-    var frame = document.createElement('div');
-    frame.className = 'story-photo';
-    if (story.zoom) photo.style.setProperty('--zoom', story.zoom);
-    if (story.focusY != null) photo.style.setProperty('--focus-y', story.focusY + '%');
-    frame.append(photo);
-    figure.append(frame);
+    if (story.photo) {
+      var photo = document.createElement('img');
+      photo.loading = index ? 'lazy' : 'eager';
+      photo.decoding = 'async';
+      if (!index) photo.fetchPriority = 'high';
+      photo.alt = 'Foto ' + story.name;
+      photo.src = story.photo;
+      var figure = document.createElement('figure');
+      var frame = document.createElement('div');
+      frame.className = 'story-photo';
+      if (story.zoom) photo.style.setProperty('--zoom', story.zoom);
+      if (story.focusY != null) photo.style.setProperty('--focus-y', story.focusY + '%');
+      frame.append(photo);
+      figure.append(frame);
+      article.append(figure);
+    } else {
+      article.classList.add('text-only');
+    }
     var content = document.createElement('div');
     content.className = 'story-text';
     function line(tag, style, value) {
@@ -247,7 +252,7 @@
     label.append(university, document.createElement('br'), story.major);
     campus.append(label);
     story.paragraphs.forEach(function (text) { line('p', 'story-body', text); });
-    article.append(figure, content);
+    article.append(content);
     return article;
   }
   var readingStories = false;
