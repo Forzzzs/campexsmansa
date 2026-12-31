@@ -152,11 +152,10 @@
   <div class="sky" aria-hidden="true"></div>
   <div class="sec-head rv"><h2 id="campusTitle" lang="en">Campus <span>Showcase</span></h2></div>
   <div class="alma" role="group" aria-label="Jas almamater kampus" aria-roledescription="karusel">
-    <div class="alma-stage" aria-hidden="true"></div>
-    <button type="button" class="alma-open" aria-haspopup="dialog" aria-controls="jacketDialog">
-      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 8C0 10 0 15 8 16m-2-3 3 3-3 3M12 17c12 0 14-9 3-10M10 6h1"/></svg>
-      Lihat 3D
-    </button>
+    <div class="alma-stage">
+      <canvas tabindex="0" aria-label="Jas almamater" aria-describedby="almaHelp"></canvas>
+    </div>
+    <span id="almaHelp" class="visually-hidden">Seret jas di tengah atau gunakan tombol panah untuk memutarnya. Geser dari sisi atau gunakan tombol sebelumnya dan berikutnya untuk mengganti kampus.</span>
     <div class="alma-controls">
       <button type="button" aria-label="Almamater sebelumnya">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
@@ -298,17 +297,6 @@
 
 </main>
 
-<dialog id="jacketDialog" aria-labelledby="jacketName">
-  <button type="button" aria-label="Tutup almamater" autofocus>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
-  </button>
-  <div class="jacket-view">
-    <img alt="" width="660" height="660">
-    <canvas hidden tabindex="0" aria-label="Jas almamater 3D" aria-describedby="jacketHelp"></canvas>
-  </div>
-  <h2 id="jacketName"></h2>
-  <p id="jacketHelp" role="status"></p>
-</dialog>
 <dialog id="campusDialog" aria-labelledby="campusListTitle">
   <header>
     <div>

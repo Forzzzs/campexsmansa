@@ -50,7 +50,6 @@
     ["IBMT College Malang", "IBMT"]
   ];
   const section = document.querySelector('#kampus');
-  const viewer = document.querySelector('#jacketDialog');
   const lanes = section.querySelectorAll('.campus-lane');
   const dialog = document.querySelector('#campusDialog');
   const list = document.querySelector('#campusList');
@@ -82,7 +81,7 @@
   };
 
   function updateMotion() {
-    section.classList.toggle('running', visible && !document.hidden && !dialog.open && !viewer.open && !reduced.matches);
+    section.classList.toggle('running', visible && !document.hidden && !dialog.open && !reduced.matches);
   }
 
   function populate() {
@@ -121,88 +120,13 @@
   // Selang-seling warna jas di bagian awal. Daftar pencarian tetap berurutan.
   const featured = [0,4,30,29,12,21,16,28];
   const order = [...featured.slice(0,4), ...campuses.map((_,i) => i).filter(i => !featured.includes(i)), ...featured.slice(4)];
-  const canvas = viewer.querySelector('canvas');
-  const poster = viewer.querySelector('img');
-  const help = viewer.querySelector('p');
-  let controller, draw, redraw = 0, pointer, yaw, pitch;
-
-  function rotate(dx,dy) {
-    yaw += dx;
-    pitch = Math.max(-.68, Math.min(.68, pitch+dy));
-    if (!redraw) redraw = requestAnimationFrame(() => {
-      redraw = 0;
-      draw?.(yaw,pitch);
-    });
-  }
-  canvas.addEventListener('pointerdown', e => {
-    if (!e.isPrimary || e.button !== 0) return;
-    canvas.setPointerCapture(e.pointerId);
-    pointer = e;
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (e.pointerId !== pointer?.pointerId) return;
-    rotate((e.clientX-pointer.clientX)*5/canvas.clientWidth,(e.clientY-pointer.clientY)*3/canvas.clientHeight);
-    pointer = e;
-  });
-  canvas.addEventListener('lostpointercapture', () => { pointer = null; });
-  canvas.addEventListener('keydown', e => {
-    const turn = {ArrowLeft:[-.32,0], ArrowRight:[.32,0], ArrowUp:[0,-.15], ArrowDown:[0,.15]}[e.key];
-    if (turn) { e.preventDefault(); rotate(...turn); }
-  });
-  function fallback() {
-    poster.hidden = false;
-    canvas.hidden = true;
-    help.textContent = 'Tampilan 3D belum tersedia. Coba buka lagi.';
-  }
-  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); fallback(); });
-  viewer.querySelector('button').onclick = () => viewer.close();
-  viewer.onclick = e => {
-    if (e.target !== viewer) return;
-    const r = viewer.getBoundingClientRect();
-    if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) viewer.close();
-  };
-  viewer.addEventListener('close', () => {
-    controller?.abort();
-    draw = null;
-    pointer = null;
-    updateMotion();
-  });
-
-  async function showJacket(index) {
-    const [image,model] = jackets[index];
-    poster.src = image;
-    poster.hidden = false;
-    canvas.hidden = true;
-    viewer.querySelector('h2').textContent = campuses[index][0];
-    help.textContent = 'Memuat 3D…';
-    viewer.showModal();
-    updateMotion();
-    controller = new AbortController();
-    const {signal} = controller;
-    try {
-      const load = window.bundledJacket || (await import('./almamater.js')).loadJacket;
-      if (signal.aborted) return;
-      canvas.width = canvas.height = Math.min(1100, Math.ceil(canvas.parentElement.clientWidth*devicePixelRatio));
-      const render = await load(canvas,model,signal);
-      if (signal.aborted) return;
-      draw = render;
-      yaw = -.12;
-      pitch = .045;
-      draw(yaw,pitch);
-      canvas.hidden = false;
-      poster.hidden = true;
-      help.textContent = 'Geser untuk memutar jas';
-      if (matchMedia('(pointer:fine)').matches) canvas.focus({preventScroll:true});
-    } catch {
-      if (!signal.aborted) fallback();
-    }
-  }
-
+  const showcase = section.querySelector('.alma');
+  const stage = showcase.querySelector('.alma-stage');
+  const canvas = stage.querySelector('canvas');
+  let chooseCampus;
   function mountJackets() {
     const carousel = showcase;
-    const stage = carousel.querySelector('.alma-stage');
     const [prev, next] = carousel.querySelectorAll('.alma-controls button');
-    const open = carousel.querySelector('.alma-open');
     const shortName = carousel.querySelector('strong');
     const fullName = carousel.querySelector('.alma-caption span');
     const count = jackets.length;
@@ -222,6 +146,74 @@
     let position = 0, target = 0, frame = 0, drag = null;
     let current = -1;
 
+    let controller, draw, redraw = 0, yaw, pitch, loadTimer;
+    let inView = false, webgl = true, failed = false;
+    function release() {
+      clearTimeout(loadTimer);
+      loadTimer = 0;
+      cancelAnimationFrame(redraw);
+      redraw = 0;
+      controller?.abort();
+      controller = draw = null;
+      stage.classList.remove('live');
+      yaw = -.12;
+      pitch = .045;
+    }
+    function rotate(dx,dy) {
+      yaw += dx;
+      pitch = Math.max(-.68, Math.min(.68, pitch+dy));
+      if (draw && !redraw) redraw = requestAnimationFrame(() => {
+        redraw = 0;
+        draw?.(yaw,pitch);
+      });
+    }
+    // Hanya jas yang sudah berhenti di tengah yang memakai WebGL.
+    async function loadCenter() {
+      if (!inView || !webgl || controller || position !== target) return;
+      controller = new AbortController();
+      const {signal} = controller;
+      try {
+        const load = window.bundledJacket || (await import('./almamater.js')).loadJacket;
+        if (signal.aborted) return;
+        const size = Math.min(850, Math.ceil(canvas.clientWidth * Math.min(2.5,Math.max(1.75,devicePixelRatio))));
+        canvas.width = canvas.height = size;
+        const renderJacket = await load(canvas,jackets[order[current]][1],signal);
+        if (signal.aborted) return;
+        draw = renderJacket;
+        draw(yaw,pitch);
+        stage.classList.add('live');
+      } catch {
+        if (!signal.aborted) {
+          release();
+          failed = true;
+        }
+      }
+    }
+    function settled() {
+      clearTimeout(loadTimer);
+      loadTimer = 0;
+      if (inView && !controller && webgl) {
+        failed = false;
+        loadTimer = setTimeout(loadCenter,120);
+      }
+    }
+    canvas.addEventListener('webglcontextlost', e => {
+      e.preventDefault();
+      webgl = false;
+      release();
+    });
+    canvas.addEventListener('webglcontextrestored', () => {
+      webgl = true;
+      settled();
+    });
+    canvas.addEventListener('keydown', e => {
+      const turn = {ArrowLeft:[-.32,0], ArrowRight:[.32,0], ArrowUp:[0,-.15], ArrowDown:[0,.15]}[e.key];
+      if (!turn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      rotate(...turn);
+    });
+
     function render(value) {
       position = value;
       const center = Math.round(value);
@@ -229,13 +221,14 @@
       if (current !== active) {
         current = active;
         const [name, alias] = campuses[order[active]];
-        open.setAttribute('aria-label','Lihat 3D jas ' + name);
+        canvas.setAttribute('aria-label','Putar jas ' + name);
         shortName.textContent = alias.split(' ')[0];
         fullName.textContent = name;
       }
       // Masing-masing slot bertukar gambar hanya di luar tepi panggung.
       for (let i = center-3; i <= center+3; i++) {
         const img = slots[(i % slots.length + slots.length) % slots.length];
+        img.classList.toggle('center',i === center);
         const d = i - value;
         const distance = Math.abs(d);
         if (distance >= (mobile.matches ? 1.64 : 2.65)) {
@@ -260,18 +253,32 @@
     }
     function slide(to) {
       cancelAnimationFrame(frame);
+      if (target !== to) release();
       target = to;
       const start = position;
-      if (reduced.matches || start === to) return render(to);
+      if (reduced.matches || start === to) {
+        render(to);
+        settled();
+        return;
+      }
       const now = performance.now();
       function tick(time) {
         const t = Math.min(1, Math.max(0, (time-now)/540));
-        render(start + (to-start) * (1 - (1-t)**3));
+        render(t === 1 ? to : start + (to-start) * (1 - (1-t)**3));
         if (t < 1) frame = requestAnimationFrame(tick);
+        else settled();
       }
       frame = requestAnimationFrame(tick);
     }
-    open.onclick = () => showJacket(order[current]);
+    chooseCampus = index => {
+      cancelAnimationFrame(frame);
+      release();
+      target = order.indexOf(index);
+      render(target);
+      settled();
+      showcase.scrollIntoView({block:'center', behavior:reduced.matches ? 'instant' : 'smooth'});
+      canvas.focus({preventScroll:true});
+    };
     prev.onclick = () => slide(target-1);
     next.onclick = () => slide(target+1);
     carousel.addEventListener('keydown', e => {
@@ -281,32 +288,44 @@
       }
     });
     stage.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0) return;
+      if (!e.isPrimary || e.button !== 0 || drag) return;
+      const rect = canvas.getBoundingClientRect();
+      const side = (e.clientX - rect.left - rect.width/2) / rect.width;
+      const spin = Math.abs(side) < .46 && e.clientY >= rect.top && e.clientY <= rect.bottom
+        && Math.abs(position-target) < .4 && webgl && !failed;
       stage.setPointerCapture(e.pointerId);
+      drag = {id:e.pointerId, x:e.clientX, y:e.clientY, start:position, step:rect.width*.95, spin, side};
       cancelAnimationFrame(frame);
-      drag = {id:e.pointerId, x:e.clientX, start:position, step:parseFloat(getComputedStyle(slots[0]).width) * .95};
+      if (spin) {
+        if (position !== target) render(target);
+        loadCenter();
+      }
     });
     stage.addEventListener('pointermove', e => {
       if (!drag || e.pointerId !== drag.id) return;
-      if (!reduced.matches) render(drag.start + (drag.x-e.clientX)/drag.step);
+      if (drag.spin) {
+        rotate((e.clientX-drag.x)*5/drag.step,(e.clientY-drag.y)*3/drag.step);
+        drag.x = e.clientX;
+        drag.y = e.clientY;
+      } else if (!reduced.matches && Math.abs(drag.x-e.clientX) >= 4) {
+        if (controller || loadTimer) release();
+        render(drag.start + (drag.x-e.clientX)/drag.step);
+      }
     });
     stage.addEventListener('pointerup', e => {
       if (!drag || e.pointerId !== drag.id) return;
-      const delta = (drag.x-e.clientX)/drag.step;
-      const tap = Math.abs(drag.x-e.clientX) < 5;
-      const side = (e.clientX - stage.getBoundingClientRect().left - stage.clientWidth/2) / drag.step;
-      const offset = tap ? Math.round(side) : Math.sign(delta)*Math.floor(Math.abs(delta)+.78);
-      if (tap && offset === 0) {
-        slide(Math.round(position));
-        open.click();
-      } else slide(Math.round(drag.start) + offset);
+      if (!drag.spin) {
+        const delta = (drag.x-e.clientX)/drag.step;
+        const tap = Math.abs(drag.x-e.clientX) < 5;
+        const offset = tap ? Math.round(drag.side) : Math.sign(delta)*Math.floor(Math.abs(delta)+.78);
+        slide(Math.round(drag.start) + offset);
+      }
       drag = null;
     });
-
     stage.addEventListener('lostpointercapture', e => {
-      if (!drag || e.pointerId !== drag.id) return;
+      if (e.pointerId !== drag?.id) return;
+      if (!drag.spin) slide(Math.round(position));
       drag = null;
-      slide(Math.round(position));
     });
     let lastWheel = -Infinity;
     stage.addEventListener('wheel', e => {
@@ -316,16 +335,24 @@
       lastWheel = e.timeStamp;
     }, {passive:false});
     mobile.addEventListener('change', () => render(position));
+    release();
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(([entry]) => {
+        inView = entry.isIntersecting;
+        if (!inView) release();
+        else settled();
+      });
+      observer.observe(stage);
+    } else inView = true;
     render(reduced.matches ? 0 : -.32);
     slide(0);
   }
 
-  const showcase = section.querySelector('.alma');
   if ('IntersectionObserver' in window) {
     const near = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
       near.disconnect();
-      mountJackets();
+      if (!chooseCampus) mountJackets();
     }, {rootMargin:'48px 0px'});
     near.observe(showcase);
   } else mountJackets();
@@ -345,9 +372,12 @@
     if (!list.childElementCount) campuses.forEach((_,i) => {
       const row = document.createElement('li');
       const button = campus(i, 'button');
-      button.setAttribute('aria-haspopup','dialog');
-      button.setAttribute('aria-label','Lihat 3D jas ' + campuses[i][0]);
-      button.onclick = () => showJacket(i);
+      button.setAttribute('aria-label','Pilih jas ' + campuses[i][0]);
+      button.onclick = () => {
+        dialog.close();
+        if (!chooseCampus) mountJackets();
+        chooseCampus(i);
+      };
       row.append(button);
       list.append(row);
     });
