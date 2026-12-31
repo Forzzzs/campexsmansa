@@ -1062,3 +1062,8 @@ dialog .x{width:40px;height:40px}
   nav .primary{font-size:13px;padding-inline:10px}
   #stickers button{width:29px;height:29px}
 }
+
+@media (hover:hover) and (pointer:fine) and (forced-colors:none) {
+  dialog, dialog::backdrop, #detail .card, .example .card {cursor:var(--deer-cursor,auto)}
+  button:enabled, a[href], .card, label[for] {cursor:var(--deer-link,pointer)}
+}
