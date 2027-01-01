@@ -44,7 +44,28 @@
   function routeURL(id) {
     return (localFile ? location.pathname : paths[id]) + location.search + (localFile ? '#' + id : '');
   }
+  var seo = $('#pageMetadata');
+  if (seo) seo = JSON.parse(seo.textContent);
+  function syncMetadata(path) {
+    if (!seo || !seo.pages[path]) return;
+    var page = seo.pages[path], canonical = seo.origin + path;
+    document.title = page.title;
+    $('link[rel="canonical"]').href = canonical;
+    $('meta[property="og:url"]').content = canonical;
+    $$('meta[property="og:title"],meta[name="twitter:title"]').forEach(function (el) { el.content = page.title; });
+    $$('meta[name="description"],meta[property="og:description"],meta[name="twitter:description"]').forEach(function (el) { el.content = page.description; });
+    var schema = $('#eventSchema');
+    if (path !== '/' && schema) schema.remove();
+    if (path === '/' && !schema) {
+      schema = document.createElement('script');
+      schema.id = 'eventSchema';
+      schema.type = 'application/ld+json';
+      schema.textContent = JSON.stringify(seo.graph);
+      document.head.appendChild(schema);
+    }
+  }
   function updateURL(id, push) {
+    syncMetadata(paths[id]);
     var url = routeURL(id);
     if (location.pathname + location.search + location.hash === url) return;
     if (push) history.pushState(null, '', url);
@@ -57,7 +78,8 @@
     if (legacy === 'expo-hunt') return 'campus-hunt';
     legacy = legacy.replace(/^b(?=[0-9]+$)/, 's');
     if (Object.prototype.hasOwnProperty.call(paths, legacy)) return legacy;
-    return Object.keys(paths).find(function (id) { return paths[id] === location.pathname; }) || 'hero';
+    var pathname = location.pathname.replace(/\.html$/, '');
+    return Object.keys(paths).find(function (id) { return paths[id] === pathname; }) || 'hero';
   }
 
   var ctl = null;
@@ -263,6 +285,13 @@
     return response.json();
   }
   async function loadStories() {
+    if ($('#storyFeed').hasAttribute('data-initial')) {
+      $$('#storyFeed .story-school').forEach(function (campus) {
+        var logo = D.campusLogo($('strong', campus).textContent);
+        if (logo) campus.prepend(logo);
+      });
+      $('#storyFeed').removeAttribute('data-initial');
+    }
     if (readingStories || $('#storyFeed').children.length) return;
     readingStories = true;
     var feed = $('#storyFeed'), status = $('#storyStatus');
@@ -291,10 +320,10 @@
         return '<span>' + esc(major) + '</span>';
       }).join('');
       var more = b.majors.length - 3;
-      return '<button class="tile' + (S.stand === b.id ? ' on' : '') + '" style="' + standStyle(b) + '" data-act="stand" data-id="' + b.id + '" aria-haspopup="dialog">' +
+      return '<a href="' + esc(routeURL(b.id.toLowerCase())) + '" class="tile' + (S.stand === b.id ? ' on' : '') + '" style="' + standStyle(b) + '" data-act="stand" data-id="' + b.id + '" aria-haspopup="dialog">' +
         '<div class="tile-art"><b>STAND ' + pad(index + 1) + '</b></div>' +
         '<h2>' + esc(b.name) + '</h2><p class="tile-majors">' + preview + '</p>' +
-        (more > 0 ? '<span class="tile-more">+' + more + ' jurusan lainnya</span>' : '') + '</button>';
+        (more > 0 ? '<span class="tile-more">+' + more + ' jurusan lainnya</span>' : '') + '</a>';
     }).join('');
   }
  
@@ -332,7 +361,7 @@
   function share() {
     var text = CFG.shareText;
     var url = location.href;
-    if (navigator.share) navigator.share({ title: CFG.shareTitle, text: text, url: url }).catch(function () {});
+    if (navigator.share) navigator.share({ title: document.title, text: text, url: url }).catch(function () {});
     else if (navigator.clipboard) navigator.clipboard.writeText(text + '\n' + url).then(function () { say('🔗 Teks & link disalin!'); }, function () { say('Gagal menyalin, salin link dari address bar ya'); });
     else say('Salin link dari address bar ya');
   }
@@ -343,6 +372,10 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act],[data-go]');
     if (!b) { if (e.target.closest('#lightbox')) closePhoto(); return; }
+    if (b.matches('a[href]')) {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+    }
     var a = b.dataset.act || b.dataset.go, id = b.dataset.id;
     switch (a) {
       case 'lineup': navigate('stands'); break;
@@ -541,6 +574,7 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
+  if (localFile) $$('a[data-act="gohero"]').forEach(function (a) { a.href = '#denah'; });
   renderHero(); renderRail();
   renderTiles();
   renderQuiz();

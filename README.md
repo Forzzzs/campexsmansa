@@ -61,3 +61,9 @@ Desain kartu Exhibitor mengikuti materi panitia. Logo sekolah dan rusa memakai b
 Data, tata letak dua baris dan gedung berasal dari CAMPEX27_Pemulihan.zip. Efek WebGL mengacu pada campexpurposes, booth3d.js, revisi 2ca699767db9fffcdc02d2e4162b70ff65f0627b. Interaksi kartu mengacu pada lanyard.mp4. Palet dan tekstur mengikuti referensi putih Campus Expo 2027.
 
 Konsep Meet the Crew, sembilan desain asli, jumlah kartu, dan efek suara berasal dari CAMPEX27_Panitia.zip. Nama divisi mengikuti tulisan pada kartu panitia.
+
+## Pencarian dan pratinjau tautan
+
+Jalankan `node build.cjs` untuk membuat halaman statis di `dist/`. Vercel melakukan langkah ini setiap deploy. Untuk menambah rute publik, perbarui `build.cjs`, `vercel.json` dan rute di `app.js`. Judul dan deskripsi di setiap halaman juga dipakai saat pengunjung berpindah menu. Cerita di `stories.json` dan jurusan di `data.js` dibaca saat build.
+
+Sitemap di https://www.campexsmansa.id/sitemap.xml hanya memuat halaman publik. Pertahankan berkas verifikasi Google di direktori utama selama properti Search Console digunakan. Gambar tautan memakai `assets/campex-27.jpg` (1200 × 630 piksel).

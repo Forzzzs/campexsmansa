@@ -20,21 +20,26 @@
       "source": "/info",
       "destination": "/stories",
       "permanent": true
+    },
+    {
+      "source": "/lanyard.html",
+      "destination": "/",
+      "permanent": true
     }
   ],
   "trailingSlash": false,
   "rewrites": [
     {
       "source": "/stand",
-      "destination": "/index.html"
+      "destination": "/stand.html"
     },
     {
       "source": "/stand-:number([1-9]|1[0-2])",
-      "destination": "/index.html"
+      "destination": "/stand-:number.html"
     },
     {
       "source": "/denah",
-      "destination": "/index.html"
+      "destination": "/denah.html"
     },
     {
       "source": "/dream/admin",
@@ -42,27 +47,27 @@
     },
     {
       "source": "/dream",
-      "destination": "/index.html"
+      "destination": "/dream.html"
     },
     {
       "source": "/panitia",
-      "destination": "/index.html"
+      "destination": "/panitia.html"
     },
     {
       "source": "/stories",
-      "destination": "/index.html"
+      "destination": "/stories.html"
     },
     {
       "source": "/kuis",
-      "destination": "/index.html"
+      "destination": "/kuis.html"
     },
     {
       "source": "/kampus",
-      "destination": "/index.html"
+      "destination": "/kampus.html"
     },
     {
       "source": "/campus-hunt",
-      "destination": "/index.html"
+      "destination": "/campus-hunt.html"
     }
   ],
   "regions": [
@@ -85,6 +90,17 @@
           "value": "frame-ancestors 'none'"
         }
       ]
+    },
+    {
+      "source": "/api/dreams",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
-  ]
+  ],
+  "buildCommand": "node build.cjs",
+  "outputDirectory": "dist"
 }

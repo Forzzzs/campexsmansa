@@ -150,7 +150,8 @@ async function api(req,res,q){
   }else fail(400,'Tindakan tidak tersedia.');
   json(res,{ok:true});
 }
-const types={'.gz':'application/gzip','.json':'application/json','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
+const seo=require('../build.cjs');
+const types={'.jpg':'image/jpeg','.gz':'application/gzip','.json':'application/json','.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.woff':'font/woff','.woff2':'font/woff2','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
 const routes=require('../vercel.json');
 function routePattern(r){return new RegExp('^'+r.source.replace(':number','')+'$')}
 const rules=routes.rewrites.map(r=>[routePattern(r),r.destination]);
@@ -163,7 +164,12 @@ createServer(async(req,res)=>{
     let page=u.pathname;
     if(page==='/api/dreams')return await api(req,res,u.searchParams);
     if(!['GET','HEAD'].includes(req.method))fail(405,'Metode tidak didukung.');
-    if(page==='/' )page='/index.html';
+    if(page==='/robots.txt'||page==='/sitemap.xml'||Object.hasOwn(seo.pages,page)){
+      const [type,body]=page==='/robots.txt'?['text/plain',seo.robots]:
+        page==='/sitemap.xml'?['application/xml',seo.sitemap]:['text/html',seo.render(page)];
+      res.writeHead(200,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'});
+      return res.end(body);
+    }
     if(page.endsWith('/')&&/^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/$/.test(page)){
       res.writeHead(308,{Location:page.slice(0,-1)+u.search});return res.end();
     }
