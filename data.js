@@ -156,7 +156,7 @@ window.EXPO = (function () {
           { name: "AULIA RAHMA AZZUHRA", art: "assets/panitia/ev-03.webp" },
           { name: "RAFAEL ARTETA ADITYA", art: "assets/panitia/ev-04.webp" },
           { name: "NADINE ALYA SAVITRI", art: "assets/panitia/ev-05.webp" },
-          { name: "RHEINATA ELVIERA F.T", art: "assets/panitia/ev-06.webp" },
+          { name: "RHEINATA ELVIERA FILADELFIA TASSAYU'", art: "assets/panitia/ev-06.webp" },
           { name: "YUSUF SEITO IMANSYAH", art: "assets/panitia/ev-07.webp" },
           { name: "M. RADITYA FATAHILLAH", art: "assets/panitia/ev-08.webp" },
           { name: "SYAFIRA NA'IMATUL L.", art: "assets/panitia/ev-09.webp" },
