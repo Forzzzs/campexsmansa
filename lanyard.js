@@ -2,6 +2,7 @@
   'use strict';
   const root = document.documentElement;
   const home = document.querySelector('.key-art');
+  const trigger = document.querySelector('.intro-actions [data-act="gohero"]');
   const hang = document.querySelector('#idHang');
   const arm = document.querySelector('#idArm');
   const card = document.querySelector('#idCard');
@@ -27,7 +28,8 @@
     const n = clamp((t-a)/(b-a),0,1);
     return n*n*(3-2*n);
   }
-  let box, width, length, homeX, left, rise, dpr, frameId, last, started, timer;
+  let openingButton;
+  let box, width, length, homeX, left, rise, anchor, span, dpr, frameId, last, started, timer;
   let visible = true, opening = false, drag = null, moved = false;
   let x=0, y=1, vx=0, vy=0, roll=0, spin=0, yaw=0;
 
@@ -38,7 +40,11 @@
     length = box.height/width - 1.79;
     homeX = box.width * (mobile.matches?.5:.535);
     if (!drag) y=length;
-    rise = opening ? 0 : nav.offsetHeight;
+    // Di HP tali masuk sedikit ke balik tepi bawah tombol.
+    const button = trigger.getBoundingClientRect();
+    anchor = mobile.matches ? box.top-button.bottom+5 : nav.offsetHeight;
+    span = mobile.matches ? Math.min(button.width*.28,width*.38) : box.width-homeX-width*.07;
+    rise = opening ? 0 : anchor;
     left = opening ? 0 : box.left;
     const cw = opening ? welcome.clientWidth : box.right;
     const ch = opening ? welcome.clientHeight : box.height + rise;
@@ -93,13 +99,16 @@
     }
   }
 
-  function draw(cx,top,w,dx,dy,angle,twist,tilt,flex,shine) {
+  function draw(cx,top,w,dx,dy,angle,twist,tilt,flex,shine,travel=1) {
     const X=cx+dx*w, Y=top+dy*w;
     const joint=clamp(-Math.atan2(dx,Math.max(.25,dy))*.7+angle*.3,-1,1);
     const bx=X+Math.sin(joint)*w*.171, by=Y-Math.cos(joint)*w*.171;
-    // Ujung atas tetap di tepi layar saat kartu berpindah ke Beranda.
-    const anchorY=-rise-w*.06;
-    const half=Math.min(box.width-homeX-w*.07, Math.max(.36*w,((length-.17)*w+top+rise)*.40));
+    const stacked = mobile.matches;
+    const attach = stacked ? top-anchor*travel-24*(1-travel) : -rise;
+    const spread = Math.max(.36*w,((length-.17)*w+top-attach)*.40);
+    const half = lerp(spread,Math.min(span,spread),stacked?smooth(travel,0,.075):travel);
+    if(opening && stacked) openingButton.style.transform='translateY('+(attach+5)+'px)';
+    const anchorY = attach-w*.06;
     if(ctx){
       ctx.clearRect(-left,-rise,canvas.width/dpr,canvas.height/dpr);
       for(const side of [-1,1]){
@@ -150,7 +159,7 @@
     const twist=-1.02*Math.cos(4.46*t)*Math.exp(-t*.88)*(1-move)+turn*.26;
     const light=smooth(t,.85,1.52);
     const bloom=Math.exp(-Math.pow((t-1.43)/.35,2));
-    const fade=stacked?smooth(t,3.29,3.8):smooth(t,2.58,3.6);
+    const fade=stacked?smooth(t,3.35,3.8):smooth(t,2.58,3.6);
     const title=smooth(t,1.12,1.72);
     curtain.style.opacity=1-fade;
     nav.style.setProperty('--menu-y',((fade-1)*115)+'%');
@@ -161,13 +170,14 @@
     pass.style.filter='brightness('+(.56+.44*light+.18*bloom)+')';
     face.style.setProperty('--gloss',.1+.5*bloom);
     draw(cx,top,w,dx,dy,angle,twist,Math.exp(-t*2.7)*.55,-swing*.08,
-      lerp(-24,129,smooth(t,.91,1.96))*(1-move)+30*move);
+      lerp(-24,129,smooth(t,.91,1.96))*(1-move)+30*move,move);
     if (t>=3.82) finish();
   }
   function finish() {
     if (!opening) return;
     opening=false;
     clearTimeout(timer);
+    openingButton.remove();
     home.prepend(hang);
     card.inert=false;
     pass.style.filter='';
@@ -255,13 +265,19 @@
     }
     start();
   });
-  new ResizeObserver(measure).observe(home);
+  const layout = new ResizeObserver(measure);
+  layout.observe(home);
+  layout.observe(trigger);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start();}).observe(home);
   if(root.classList.contains('opening-pending') && !reduced.matches && welcome.show && !scene.open && !scrollY){
     opening=true;
     root.classList.add('opening-active');
     card.inert=true;
-    welcome.append(hang);
+    // Salinan visual menyertai tali sampai bertemu tombol asli di HP.
+    openingButton = trigger.parentElement.cloneNode(true);
+    openingButton.inert=true;
+    openingButton.querySelector('a').removeAttribute('data-act');
+    welcome.append(hang,openingButton);
     // Menu muncul di atas tali selama transisi, tanpa menerima klik lebih awal.
     for(const element of background) element.inert=true;
     welcome.show();

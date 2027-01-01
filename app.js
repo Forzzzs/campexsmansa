@@ -87,48 +87,91 @@
  
   var sceneDialog = $('#sceneDialog'), sceneReady = false, sceneScripts;
   function loadSceneScripts() {
-    if (window.loadBundledScene) return Promise.resolve().then(window.loadBundledScene);
     return new Promise(function (resolve, reject) {
       var script = document.createElement('script');
-      script.src = 'stand3d.js';
+      script.src = '/api/dreams?denah=script';
       script.onload = resolve;
       script.onerror = function () { reject(new Error('Gagal memuat denah 3D')); };
       document.head.appendChild(script);
     });
   }
-  async function prepareScene() {
-    $('#sceneLoading').hidden = false;
-    $('#ctrls').hidden = true;
-    $('#heroFallback').hidden = true;
+  var sceneVersion = 0, sceneTimer;
+  async function mapIsOpen() {
+    if (localFile) return false;
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 7000);
     try {
-      if (!sceneScripts) sceneScripts = loadSceneScripts();
-      await sceneScripts;
-      if (!sceneDialog.open || sceneReady) return;
-      init3d();
-      sceneReady = true;
-      if (ctl && S.stand) ctl.select(S.stand);
-    } catch (error) {
-      sceneScripts = null;
-      showFallback();
-      console.warn('[3D]', error.message);
+      var response = await fetch('/api/dreams?denah=1', {cache:'no-store',signal:controller.signal});
+      return response.ok && (await response.json()).open === true;
+    } catch {
+      return false;
     } finally {
-      $('#sceneLoading').hidden = true;
+      clearTimeout(timeout);
     }
   }
-  function openScene() {
+  function comingSoon() {
+    clearTimeout(sceneTimer);
+    if (S.stand) exitStand();
+    hero.classList.remove('available');
+    $('#sceneLoading').hidden = true;
+    $('#sceneSoon').hidden = false;
+    $('.scene-close').focus({preventScroll:true});
+  }
+  async function checkActiveMap() {
+    clearTimeout(sceneTimer);
+    if (document.hidden || !sceneDialog.open || !hero.classList.contains('available')) return;
+    var version = sceneVersion;
+    var open = await mapIsOpen();
+    if (version !== sceneVersion || !sceneDialog.open) return;
+    if (!open) comingSoon();
+    else sceneTimer = setTimeout(checkActiveMap, 60000);
+  }
+  document.addEventListener('visibilitychange', checkActiveMap);
+  async function openScene(id) {
+    var version = ++sceneVersion;
+    clearTimeout(sceneTimer);
+    if (S.stand) exitStand();
+    hero.classList.remove('available');
+    $('#sceneSoon').hidden = true;
+    $('#sceneLoading').hidden = false;
     if (!sceneDialog.open) {
       sceneDialog.showModal();
       document.documentElement.classList.add('scene-open');
     }
-    if (!sceneReady && $('#sceneLoading').hidden) prepareScene();
-    if (!S.stand && !standById(currentRoute().toUpperCase())) updateURL('denah');
+    updateURL(id ? id.toLowerCase() : 'denah');
+    var open = await mapIsOpen();
+    if (version !== sceneVersion || !sceneDialog.open) return;
+    if (!open) return comingSoon();
+    if (!sceneReady) {
+      try {
+        if (!sceneScripts) sceneScripts = loadSceneScripts();
+        await sceneScripts;
+      } catch {
+        sceneScripts = null;
+        if (version === sceneVersion && sceneDialog.open) comingSoon();
+        return;
+      }
+      if (version !== sceneVersion || !sceneDialog.open) return;
+    }
+    hero.classList.add('available');
+    $('#sceneLoading').hidden = true;
+    if (!sceneReady) {
+      init3d();
+      sceneReady = true;
+    }
+    if (id) selectStand(id);
+    sceneTimer = setTimeout(checkActiveMap, 60000);
   }
   function closeScene() { if (sceneDialog.open) sceneDialog.close(); }
   sceneDialog.addEventListener('close', function () {
+    if (sceneDialog.open) return;
+    sceneVersion++;
+    clearTimeout(sceneTimer);
+    hero.classList.remove('available');
     document.documentElement.classList.remove('scene-open');
-    if (!sceneDialog.open && S.stand) exitStand(true);
-    if (!sceneDialog.open && currentRoute() === 'denah') updateURL(S.route);
-    if (!sceneDialog.open && ctl) ctl.reset();
+    if (S.stand) exitStand(true);
+    if (currentRoute() === 'denah' || standById(currentRoute().toUpperCase())) updateURL(S.route);
+    if (ctl) ctl.reset();
   });
 
  
@@ -164,7 +207,7 @@
   // ---------- pilih / keluar stand ----------
   function selectStand(id, fromCtl) {
     var b = standById(id); if (!b) return;
-    openScene();
+    if (!sceneDialog.open || !hero.classList.contains('available')) return;
     S.stand = b.id;
     hero.classList.add('in-stand');
     panel.style.setProperty('--c', b.color);
@@ -192,7 +235,7 @@
   function navStand(d) {
     var i = standIdx(S.stand), n = STANDS.length;
     i = i < 0 ? (d > 0 ? 0 : n - 1) : (i + d + n) % n;
-    openScene(); selectStand(STANDS[i].id);
+    selectStand(STANDS[i].id);
   }
  
   // ---------- sinkron tampilan ----------
@@ -379,7 +422,10 @@
     var a = b.dataset.act || b.dataset.go, id = b.dataset.id;
     switch (a) {
       case 'lineup': navigate('stands'); break;
-      case 'stand': selectStand(id); break;
+      case 'stand':
+        if (sceneDialog.open) selectStand(id);
+        else openScene(id);
+        break;
       case 'exit': exitStand(); break;
       case 'navb': navStand(+b.dataset.d); break;
       case 'gohero': openScene(); break;
@@ -696,7 +742,7 @@
     var stand = standById(id.toUpperCase());
     if (stand) {
       showPage('stands');
-      selectStand(stand.id);
+      openScene(stand.id);
       return;
     }
     closeScene();

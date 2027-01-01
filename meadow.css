@@ -67,11 +67,11 @@
 @media(max-width:760px){
  .splash{--panorama:clamp(620px,125vw,920px)}
  .splash-in{display:flex;flex-direction:column;align-items:center;min-height:0;padding-inline:var(--gutter);gap:0}
- .splash .intro{margin:0;align-self:stretch;padding:0 0 clamp(100px,28vw,152px);text-align:center}
+ .splash .intro{margin:0;align-self:stretch;padding:clamp(43px,9vw,60px) 0 19px;text-align:center;z-index:4}
  .splash .intro h1{font-size:clamp(3.4rem,min(17.5vw,8.4svh),5.3rem);margin-bottom:14px}
  .intro-text{margin:auto;max-width:390px;font-size:clamp(.86rem,3.6vw,1rem);text-wrap:balance}
  .intro-actions{justify-content:center;gap:9px;margin-top:16px}
- .splash .key-art{order:-1;height:clamp(298px,calc(100svh - 490px),505px);width:min(100%,500px)}
+ .splash .key-art{height:clamp(335px,calc(100svh - 470px),505px);width:min(100%,500px);margin-bottom:35px}
  .landscape .stag{width:min(25vw,131px);left:1.5%;bottom:14px}
  .landscape .fawn{left:auto;right:2%;width:min(23vw,116px);bottom:10px}
  .landscape .grove{width:101%;height:clamp(141px,42vw,218px)}

@@ -23,8 +23,6 @@ def single(source):
         if file=='app.js':
             stories=json.loads((src/'stories.json').read_text())
             js='window.bundledStories = '+json.dumps(stories,ensure_ascii=False).replace('</','<\\/')+';\n'+js
-            scene=(src/'stand3d.js').read_text()
-            js='window.loadBundledScene = function () {\n'+scene+'\n};\n'+js
             dream=(src/'dream.js').read_text().replace('export function mountDream', 'function mountDream', 1)
             css=json.dumps((src/'dream.css').read_text())
             js='window.loadBundledDream = function (host) {\n'+dream+'\nmountDream(host, '+css+');\n};\n'+js

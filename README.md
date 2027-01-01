@@ -19,7 +19,13 @@ Server membuat database SQLite khusus Dream di `../dream-private`. Instalasi bar
 
 Produksi di campexsmansa.id memakai Vercel Functions (`api/dreams.js`) dan Vercel Blob privat `campexsmansa-dream` di Singapura. Database pratinjau hanya digunakan oleh `server/start.cjs`. Dengan demikian, perubahan di pratinjau tidak memengaruhi data produksi. Pertahankan koneksi penyimpanan dan variabel produksi `BLOB_READ_WRITE_TOKEN` serta `DREAM_ADMIN_AUTH` ketika melakukan deployment berikutnya. Sandi admin produksi disimpan terpisah dari kode.
 
+## Akses denah
+
+Buka `/denah/admin` dengan sandi admin Wall of Dream. Pilih **Buka denah** atau **Tutup denah**. Pengaturan tersimpan di Blob privat secara terpisah dari kartu Dream dan berlaku tanpa deploy ulang. Saat belum diatur, denah tertutup. Tautan denah dan detail stand menampilkan **Coming Soon**. Tab dengan denah aktif memeriksa status setiap menit dan saat kembali terlihat. Muat ulang halaman Coming Soon setelah denah dibuka.
+
 ## Versi offline
+
+Denah memerlukan pemeriksaan akses ke server. Versi offline menampilkan **Coming Soon** dan tidak menyertakan skrip denah.
 
 Jalankan `python pack.py` untuk membuat `CAMPEX27.html`. Berkas ini berisi versi offline tanpa panel admin dan tanpa sinkronisasi. Kartu versi ini hanya tersimpan di browser setempat.
 

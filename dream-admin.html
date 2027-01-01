@@ -21,7 +21,20 @@
   <input type="password" autocomplete="current-password" id="password" required maxlength="128">
   <button class="primary">Masuk</button>
 </form>
+<section id="mapPanel" hidden>
+  <h1>Denah <span>3D</span></h1>
+  <article>
+    <h2 id="mapStatus" role="status"></h2>
+    <p id="mapDetails"></p>
+    <div class="actions">
+      <button id="mapToggle" class="primary" disabled></button>
+      <a href="/denah" target="_blank" rel="noopener">Lihat halaman ↗</a>
+    </div>
+  </article>
+  <a href="/dream/admin">Admin Wall of Dream</a>
+</section>
 <section id="dashboard" hidden>
+  <a class="map-link" href="/denah/admin">Kelola Denah 3D →</a>
   <h1>Kelola <span>Wall of Dream</span></h1>
   <div class="tools">
     <input type="search" id="search" aria-label="Cari kartu" placeholder="Cari nama, kampus, atau mimpi">
