@@ -62,13 +62,17 @@
   const split = Math.ceil(campuses.length / 2);
   let visible = false;
 
+  function sheetPosition(i) {
+    return (i % 8 * 100 / 7) + '% ' + (Math.floor(i / 8) * 20) + '%';
+  }
+
   function campus(i, tag) {
     const item = document.createElement(tag);
     const mark = document.createElement('span');
     mark.className = 'campus-logo';
     if ([28,33,42,46].includes(i+1)) mark.classList.add('wide');
     mark.setAttribute('aria-hidden','true');
-    mark.style.backgroundPosition = (i % 8 * 100 / 7) + '% ' + (Math.floor(i / 8) * 20) + '%';
+    mark.style.backgroundPosition = sheetPosition(i);
     const label = document.createElement('span');
     label.textContent = campuses[i][0];
     item.append(mark, label);
@@ -132,17 +136,53 @@
     const count = jackets.length;
     const wrap = i => ((i % count) + count) % count;
     const mobile = matchMedia('(max-width: 600px)');
+    // Satu pratinjau untuk semua pilihan, termasuk saat melewati banyak jas sekaligus.
+    const sheet = new Image();
+    sheet.onload = () => {
+      stage.style.setProperty('--jackets', 'url("' + sheet.src + '")');
+      stage.classList.remove('preview-error');
+      stage.classList.add('previews');
+    };
+    sheet.onerror = () => stage.classList.add('preview-error');
+    sheet.src = 'assets/jas-preview.webp';
+    const retryButton = document.createElement('button');
+    retryButton.type = 'button';
+    retryButton.className = 'alma-retry';
+    retryButton.textContent = 'Muat ulang jas';
+    retryButton.onclick = resume;
+    stage.append(retryButton);
     const slots = Array.from({length:7}, () => {
-      const img = new Image();
-      img.alt = '';
-      img.decoding = 'async';
-      img.draggable = false;
-      img.hidden = true;
-      img.onload = () => { img.hidden = false; };
-      img.onerror = () => { img.hidden = true; };
-      stage.append(img);
-      return img;
+      const slot = document.createElement('span');
+      slot.className = 'alma-slot';
+      slot.setAttribute('aria-hidden','true');
+      stage.append(slot);
+      return slot;
     });
+
+    // Tampilkan gambar penuh hanya setelah selesai didekode dan slotnya masih sama.
+    function loadPoster(slot, retry = true) {
+      if (slot.pending || slot.firstChild || !slot.visible) return;
+      const campusId = slot.campus;
+      const img = new Image();
+      slot.pending = img;
+      img.alt = '';
+      img.draggable = false;
+      img.fetchPriority = slot.classList.contains('center') ? 'high' : 'low';
+      slot.classList.remove('poster-error');
+      img.src = jackets[campusId][0];
+      img.decode().then(() => {
+        if (slot.pending !== img) return;
+        slot.pending = null;
+        slot.append(img);
+      }).catch(() => {
+        if (slot.pending !== img) return;
+        slot.pending = null;
+        slot.classList.add('poster-error');
+        if (retry) setTimeout(() => {
+          if (inView && slot.campus === campusId) loadPoster(slot, false);
+        }, 1500);
+      });
+    }
     let position = 0, target = 0, frame = 0, drag = null;
     let current = -1;
 
@@ -197,6 +237,16 @@
         loadTimer = setTimeout(loadCenter,120);
       }
     }
+    function resume() {
+      if (document.hidden || !inView || position !== target) return;
+      if (!sheet.naturalWidth && sheet.complete) sheet.src = sheet.src;
+      for (const slot of slots) loadPoster(slot);
+      if (draw) rotate(0,0);
+      else settled();
+    }
+    window.addEventListener('online', resume);
+    window.addEventListener('pageshow', resume);
+    document.addEventListener('visibilitychange', resume);
     canvas.addEventListener('webglcontextlost', e => {
       e.preventDefault();
       webgl = false;
@@ -225,30 +275,33 @@
         shortName.textContent = alias.split(' ')[0];
         fullName.textContent = name;
       }
-      // Masing-masing slot bertukar gambar hanya di luar tepi panggung.
+      // Gunakan pratinjau saat bergeser. Muat gambar besar hanya di posisi tujuan.
       for (let i = center-3; i <= center+3; i++) {
-        const img = slots[(i % slots.length + slots.length) % slots.length];
-        img.classList.toggle('center',i === center);
+        const slot = slots[(i % slots.length + slots.length) % slots.length];
+        slot.classList.toggle('center',i === center);
         const d = i - value;
         const distance = Math.abs(d);
-        if (distance >= (mobile.matches ? 1.64 : 2.65)) {
-          img.style.opacity = 0;
+        slot.visible = distance < (mobile.matches ? 1.64 : 2.65);
+        if (!slot.visible) {
+          slot.style.opacity = 0;
           continue;
         }
-        const index = wrap(i);
-        if (img.index !== index) {
-          img.index = index;
-          img.hidden = true;
-          img.fetchPriority = distance < .5 ? 'auto' : 'low';
-          img.src = jackets[order[index]][0];
+        const campusId = order[wrap(i)];
+        if (slot.campus !== campusId) {
+          slot.campus = campusId;
+          slot.pending = null;
+          slot.classList.remove('poster-error');
+          slot.replaceChildren();
+          slot.style.backgroundPosition = sheetPosition(campusId);
         }
+        if (value === target) loadPoster(slot);
         const scale = 1 - Math.min(.56, distance * .24);
         const x = d * (104 - 8 * distance);
         const y = Math.min(18, distance * distance * 5);
-        img.style.transform = 'translate3d(' + (x-50) + '%, ' + (y-50) + '%, 0) ' +
+        slot.style.transform = 'translate3d(' + (x-50) + '%, ' + (y-50) + '%, 0) ' +
           'perspective(850px) rotate(' + (-d*12) + 'deg) rotateY(' + (-d*14) + 'deg) scale(' + scale + ')';
-        img.style.opacity = Math.min(1, Math.max(0, (2.65-distance)*1.8));
-        img.style.zIndex = 100 - Math.round(distance*20);
+        slot.style.opacity = Math.min(1, Math.max(0, (2.65-distance)*1.8));
+        slot.style.zIndex = 100 - Math.round(distance*20);
       }
     }
     function slide(to) {
@@ -288,7 +341,7 @@
       }
     });
     stage.addEventListener('pointerdown', e => {
-      if (!e.isPrimary || e.button !== 0 || drag) return;
+      if (e.target === retryButton || !e.isPrimary || e.button !== 0 || drag) return;
       const rect = canvas.getBoundingClientRect();
       const side = (e.clientX - rect.left - rect.width/2) / rect.width;
       const spin = Math.abs(side) < .46 && e.clientY >= rect.top && e.clientY <= rect.bottom
@@ -340,11 +393,12 @@
       const observer = new IntersectionObserver(([entry]) => {
         inView = entry.isIntersecting;
         if (!inView) release();
-        else settled();
+        else resume();
       });
       observer.observe(stage);
     } else inView = true;
     render(reduced.matches ? 0 : -.32);
+    for (const slot of slots) loadPoster(slot);
     slide(0);
   }
 
@@ -353,7 +407,7 @@
       if (!entry.isIntersecting) return;
       near.disconnect();
       if (!chooseCampus) mountJackets();
-    }, {rootMargin:'48px 0px'});
+    }, {rootMargin:'360px 0px'});
     near.observe(showcase);
   } else mountJackets();
 
