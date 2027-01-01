@@ -192,7 +192,7 @@ root.innerHTML = `
           accept="image/jpeg,image/png,image/webp,image/avif"
           hidden
         />
-        <small id="compression" role="status">Foto opsional</small>
+        <small id="photoHint" role="status">Foto opsional</small>
         <div class="options">
           <div>
             Warna kertas
@@ -681,7 +681,7 @@ function clearPhoto() {
   stop();
   photo = '';
   $('#media').hidden = true;
-  $('#compression').textContent = 'Foto opsional';
+  $('#photoHint').textContent = 'Foto opsional';
   $('#send').disabled = sending;
 }
 dialog.onclose = () => {
@@ -714,7 +714,7 @@ $('#camera').onclick = async () => {
     if (id !== epoch) return;
     $('#snap').hidden = false;
     $('#snap').scrollIntoView({ block: 'nearest' });
-    $('#compression').textContent = 'Tekan tombol bulat untuk memotret.';
+    $('#photoHint').textContent = 'Tekan tombol bulat untuk memotret.';
   } catch {
     if (id === epoch) {
       clearPhoto();
@@ -732,7 +732,9 @@ $('#file').onchange = async (e) => {
     f.size > 20 * 1024 * 1024 ||
     !/^image\/(jpeg|png|webp|avif)$/.test(f.type)
   ) {
-    $('#error').textContent = 'Gunakan JPG, WebP, PNG, atau AVIF hingga 20 MB.';
+    $('#error').textContent = f.size > 20 * 1024 * 1024
+      ? 'Foto terlalu besar. Pilih berkas yang lebih kecil.'
+      : 'Gunakan foto JPG, WebP, PNG, atau AVIF.';
     return;
   }
   clearPhoto();
@@ -740,7 +742,7 @@ $('#file').onchange = async (e) => {
   $('#send').disabled = true;
   try {
     $('#error').textContent = '';
-    $('#compression').textContent = 'Memproses foto…';
+    $('#photoHint').textContent = 'Memuat foto…';
     let img, url;
     try {
       if (window.createImageBitmap) img = await createImageBitmap(f, { imageOrientation: 'from-image' });
@@ -750,7 +752,7 @@ $('#file').onchange = async (e) => {
         img.src = url;
         await img.decode();
       }
-      if (id === epoch) startCrop(img, f.size);
+      if (id === epoch) startCrop(img);
     } finally {
       img?.close?.();
       if (url) URL.revokeObjectURL(url);
@@ -765,7 +767,7 @@ $('#file').onchange = async (e) => {
 $('#snap').onclick = () => {
   if (!video.videoWidth) return;
   try {
-    startCrop(video, 0);
+    startCrop(video);
   } catch {
     clearPhoto();
     $('#error').textContent = 'Foto tidak terbaca. Coba ambil foto lagi.';
@@ -776,7 +778,7 @@ $('#snap').onclick = () => {
 const frame = $('#frame'), thumb = $('#thumb'), zoom = $('#zoom');
 const pointers = new Map();
 let crop, paintFrame, encodeTimer;
-function startCrop(img, bytes) {
+function startCrop(img) {
   const w = img.videoWidth || img.width, h = img.videoHeight || img.height;
   const source = document.createElement('canvas');
   const factor = Math.min(1, 2560 / Math.max(w, h));
@@ -792,7 +794,8 @@ function startCrop(img, bytes) {
   stop();
   const sx = thumb.width / source.width, sy = thumb.height / source.height;
   const fill = Math.max(sx, sy);
-  crop = {source, bytes, fill, fit: Math.min(sx, sy) / fill, scale: 1, x: 0, y: 0};
+  crop = {source, fill, fit: Math.min(sx, sy) / fill, scale: 1, x: 0, y: 0};
+  $('#photoHint').textContent = '';
   zoom.min = crop.fit * 100;
   $('#quality').textContent = fill > 1.6
     ? 'Foto bisa terlihat buram. Pilih foto beresolusi lebih tinggi.'
@@ -831,7 +834,7 @@ function adjust(scale, x, y) {
   if (!pointers.size) encodeTimer = setTimeout(() => {
     frame.classList.remove('adjusting');
     paint();
-    compress(id, crop.bytes);
+    compress(id);
   }, 240);
 }
 $('#guides').onclick = (event) => {
@@ -878,8 +881,7 @@ thumb.onpointermove = (event) => {
 thumb.onpointerup = thumb.onpointercancel = thumb.onlostpointercapture = (event) => {
   if (pointers.delete(event.pointerId)) adjust(crop.scale, crop.x, crop.y);
 };
-async function compress(id, bytes) {
-  $('#compression').textContent = 'Mengompres foto…';
+async function compress(id) {
   $('#send').disabled = true;
   $('#error').textContent = '';
   try {
@@ -913,7 +915,6 @@ async function compress(id, bytes) {
     });
     if (id !== epoch) return;
     photo = url;
-    $('#compression').textContent = (bytes ? Math.ceil(bytes / 1024) + ' KB → ' : 'Foto ') + Math.ceil(blob.size / 1024) + ' KB';
   } catch {
     if (id === epoch) {
       clearPhoto();
@@ -1070,69 +1071,91 @@ $('#download').onclick = async () => {
       ctx.roundRect(x, y, w, h, rad);
       ctx.fill();
     };
-    const line = (s, x, y, font, color, align = 'left', width = 780) => {
-      ctx.textBaseline = 'middle';
+    const left = 54, right = 800, inner = right - left;
+    const routeY = 210, photoY = 288, photoH = 449;
+    const normalized = text => text.trim().replace(/\s+/g, ' ');
+    const bold = size => '900 ' + size + 'px DM';
+    const senderFont = size => '800 ' + size + 'px DM';
+    const noteFont = size => size + 'px Note';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+
+    // Rata tepi tinta huruf dengan foto, termasuk huruf yang melewati lebar ketikan.
+    function width(text) {
+      const m = ctx.measureText(text);
+      return Math.max(m.width, m.actualBoundingBoxLeft + m.actualBoundingBoxRight);
+    }
+    function line(text, x, center, font, color, end = false, optical = false) {
       ctx.font = font;
       ctx.fillStyle = color;
-      ctx.textAlign = align;
-      ctx.fillText(s, x, y, width);
-    };
-    function wrapNote(size) {
-      ctx.font = size + 'px Note';
-      const lines = [];
+      const m = ctx.measureText(text);
+      const start = x + (end ? -m.actualBoundingBoxRight : m.actualBoundingBoxLeft);
+      const baseline = optical ? m : ctx.measureText('Ag');
+      ctx.fillText(text, start, center + (baseline.actualBoundingBoxAscent - baseline.actualBoundingBoxDescent) / 2);
+    }
+    const segmenter = typeof Intl.Segmenter === 'function'
+      ? new Intl.Segmenter('id', {granularity:'grapheme'}) : null;
+    function wrap(text, limit, splitWords) {
+      const rows = [];
       let part = '';
-      for (const word of r.message.trim().replace(/\s+/g, ' ').split(' ')) {
-        if (part && ctx.measureText(part + ' ' + word).width > 742) {
-          lines.push(part);
-          part = '';
+      for (const word of text.split(' ')) {
+        const next = part ? part + ' ' + word : word;
+        if (width(next) <= limit) {
+          part = next;
+          continue;
         }
-        if (part) part += ' ';
-        for (const ch of word) {
-          if (ctx.measureText(part + ch).width > 742) {
-            lines.push(part);
+        if (part) rows.push(part);
+        part = word;
+        if (width(word) <= limit) continue;
+        if (!splitWords) return null;
+        part = '';
+        const chars = segmenter ? Array.from(segmenter.segment(word), s => s.segment) : Array.from(word);
+        for (const ch of chars) {
+          if (part && width(part + ch) > limit) {
+            rows.push(part);
             part = '';
           }
           part += ch;
         }
       }
-      return lines.concat(part);
+      return rows.concat(part);
     }
-    let size = portrait ? 62 : 74,
-      lines = wrapNote(size);
-    while (lines.length * size * 1.2 > (portrait ? 430 : 820) && size > 24)
-      lines = wrapNote(--size);
-    const textHeight = Math.max(175, lines.length * size * 1.2);
-    const msgY = portrait ? 787 : 303,
-      byY = msgY + textHeight + 47;
-    const nameWidth = portrait ? 742 : 530;
-    let nameSize = 45;
-    const name = r.author.trim().replace(/\s+/g, ' ');
-    const measured = (v) => {
-      ctx.font = '800 ' + nameSize + 'px DM';
-      return ctx.measureText(v).width;
-    };
-    while (measured(name) > nameWidth && nameSize > 38) nameSize--;
-    const nameLines = [];
-    let part = '';
-    for (const word of name.split(' ')) {
-      if (part && measured(part + ' ' + word) > nameWidth) {
-        nameLines.push(part);
-        part = '';
+    function fitText(text, font, maxSize, minSize, limit, maxHeight, leading, maxRows = Infinity) {
+      const paragraphs = text.trim().split(/\n+/).map(normalized);
+      for (let size = maxSize; size >= minSize; size--) {
+        ctx.font = font(size);
+        const rows = paragraphs.flatMap(p => wrap(p, limit, size === minSize));
+        if (rows.includes(null)) continue;
+        const step = size * leading;
+        if (rows.length <= maxRows && rows.length * step <= maxHeight)
+          return {rows, step, font: ctx.font, height: rows.length * step};
       }
-      if (part) part += ' ';
-      for (const ch of word) {
-        if (measured(part + ch) > nameWidth) {
-          nameLines.push(part);
-          part = '';
-        }
-        part += ch;
-      }
+      if (maxRows === 1) return null;
+      // Gabungkan jeda baris berlebih agar pesan tetap utuh di dalam kartu.
+      const rows = wrap(normalized(text), limit, true);
+      const step = Math.min(minSize * leading, maxHeight / rows.length);
+      return {rows, step, font: ctx.font, height: rows.length * step};
     }
-    if (part) nameLines.push(part);
-    const lineHeight = nameSize * 1.18;
-    const dateY = byY + nameLines.length * lineHeight + 26;
-    const seam = Math.max(dateY + 57, byY + (portrait ? 126 : 166)),
-      height = seam + 156;
+    // Sisakan ruang untuk pesawat di antara kedua stasiun.
+    const school = normalized(r.school || '') || 'Impian';
+    ctx.font = bold(96);
+    const originEnd = left + width('SMA');
+    const schoolWidth = right - originEnd - 150;
+    const destination = fitText(school, bold, 96, 48, schoolWidth, 110, 1.1, 1)
+      || fitText(school, bold, 48, 20, schoolWidth, 116, 1.1);
+    ctx.font = destination.font;
+    const schoolStart = right - Math.max(...destination.rows.map(width));
+    const planeWidth = Math.min(276, schoolStart - originEnd - 44);
+    const planeHeight = planeWidth * 50 / 156;
+
+    const name = fitText(normalized(r.author), senderFont, 44, 24, portrait ? inner : 530, 110, 1.2);
+    const messageY = portrait ? photoY + photoH + 84 : photoY + 18;
+    const note = fitText(r.message, noteFont, portrait ? 62 : 70, 24,
+      inner, portrait ? 436 : 830, 1.3);
+    const byY = messageY + note.height + 44;
+    const dateY = byY + name.height + 27;
+    const seam = Math.max(dateY + 60, byY + (portrait ? 0 : 186));
+    const height = seam + 156;
     ctx.save();
     ctx.translate(540, 960);
     ctx.rotate(-0.047);
@@ -1161,6 +1184,9 @@ $('#download').onclick = async () => {
     ctx.clip(shape);
     block(0, 0, 854, 132, 0, accent);
     ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, 854, 132);
+    ctx.clip();
     ctx.strokeStyle = '#ffffff21';
     ctx.lineWidth = 1.6;
     for (let i = 0; i < 18; i++) {
@@ -1169,105 +1195,56 @@ $('#download').onclick = async () => {
       ctx.stroke();
     }
     ctx.restore();
-    line('Dream Pass', 54, 65, '700 56px Round', '#fff');
-    line('SMA', 51, 215, '900 96px DM', ink);
-    const school = r.school || 'Impian';
-    const long = school.length > 7;
-    ctx.drawImage(
-      flight,
-      305,
-      long ? 193 : 174,
-      long ? 114 : 244,
-      long ? 37 : 78,
-    );
-    if (long) {
-      const half = Math.ceil(school.length / 2);
-      const words = school.split(' ');
-      let split = half;
-      if (words.length > 1) {
-        const gaps = [...school.matchAll(/ /g)].map((m) => m.index);
-        split = gaps.sort((a, b) => Math.abs(a - half) - Math.abs(b - half))[0];
-      }
-      line(school.slice(0, split), 800, 192, '900 42px DM', ink, 'right', 365);
-      line(
-        school.slice(split).trim(),
-        800,
-        238,
-        '900 42px DM',
-        ink,
-        'right',
-        365,
-      );
-    } else
-      line(
-        school,
-        800,
-        215,
-        '900 ' + (school.length > 4 ? 66 : 96) + 'px DM',
-        ink,
-        'right',
-        235,
-      );
+    line('Dream Pass', left, 66, '700 56px Round', '#fff', false, true);
+    line('SMA', left, routeY, bold(96), ink, false, true);
+    ctx.drawImage(flight, (originEnd + schoolStart - planeWidth) / 2,
+      routeY - planeHeight / 2, planeWidth, planeHeight);
+    destination.rows.forEach((text, i) => {
+      const y = routeY - destination.height / 2 + (i + .5) * destination.step;
+      line(text, right, y, destination.font, ink, true, true);
+    });
     if (portrait) {
       ctx.save();
       ctx.beginPath();
-      ctx.roundRect(54, 287, 746, 449, 24);
+      ctx.roundRect(left, photoY, inner, photoH, 24);
       ctx.clip();
-      const crop = (portrait.width * 449) / 746;
-      ctx.drawImage(
-        portrait,
-        0,
-        (portrait.height - crop) / 2,
-        portrait.width,
-        crop,
-        54,
-        287,
-        746,
-        449,
-      );
+      const cropH = portrait.width * photoH / inner;
+      ctx.drawImage(portrait, 0, (portrait.height - cropH) / 2, portrait.width, cropH,
+        left, photoY, inner, photoH);
       ctx.restore();
     }
     ctx.save();
-    ctx.translate(portrait ? 733 : 720, portrait ? 707 : byY + 39);
+    ctx.translate(portrait ? 733 : 715, portrait ? photoY + photoH - 29 : byY + 60);
     ctx.rotate(0.16);
     ctx.shadowColor = '#142e5d55';
     ctx.shadowOffsetY = 6;
     ctx.shadowBlur = 6;
     ctx.drawImage(stamp, -91, -91, 182, 182);
     ctx.restore();
-    for (let i = 0; i < lines.length; i++) {
-      const y =
-        msgY + textHeight / 2 + (i - (lines.length - 1) / 2) * size * 1.2;
-      if (!portrait) block(54, y + size * 0.58, 746, 2, 1, '#16315c20');
-      line(lines[i], 54, y, size + 'px Note', ink, 'left', 746);
-    }
-    nameLines.forEach((part, n) =>
-      line(
-        part,
-        54,
-        byY + 20 + n * lineHeight,
-        '800 ' + nameSize + 'px DM',
-        ink,
-        'left',
-        nameWidth,
-      ),
-    );
+    note.rows.forEach((text, i) => {
+      const y = messageY + (i + .5) * note.step;
+      if (!portrait) block(left, y + note.step / 2, inner, 2, 1, '#16315c20');
+      line(text, left, y, note.font, ink);
+    });
+    name.rows.forEach((text, i) => {
+      line(text, left, byY + (i + .5) * name.step, name.font, ink);
+    });
     line(
       new Date(r.created_at).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
       }),
-      54,
+      left,
       dateY,
       '550 30px DM',
       '#536786',
     );
     block(0, seam, 854, 156, 0, accent + '1b');
     for (let x = 37; x < 813; x += 31) block(x, seam, 19, 4, 0, '#38557580');
-    for (let x = 54, i = 0; x < 792; i++) {
+    for (let x = left, i = 0; x < right; i++) {
       const w = [4, 8, 3, 4, 11, 5, 2, 8, 9][i % 9];
-      block(x, seam + 42, w, 74, 0, ink);
+      block(x, seam + 42, Math.min(w, right - x), 74, 0, ink);
       x += w + [4, 7, 3, 6, 4][i % 5];
     }
 
