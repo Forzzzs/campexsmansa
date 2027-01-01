@@ -13,6 +13,8 @@
   const ctx = canvas.getContext('2d');
   const print = document.querySelector('#strapPrint');
   const welcome = document.querySelector('#welcome');
+  const nav = document.querySelector('#nav');
+  const background = [nav, document.querySelector('main'), document.querySelector('footer.foot')];
   const curtain = welcome.querySelector('.curtain');
   const nameplate = welcome.querySelector('.welcome-name');
   const aura = welcome.querySelector('.aura');
@@ -25,7 +27,7 @@
     const n = clamp((t-a)/(b-a),0,1);
     return n*n*(3-2*n);
   }
-  let box, width, length, homeX, left, dpr, frameId, last, started, timer;
+  let box, width, length, homeX, left, rise, dpr, frameId, last, started, timer;
   let visible = true, opening = false, drag = null, moved = false;
   let x=0, y=1, vx=0, vy=0, roll=0, spin=0, yaw=0;
 
@@ -36,16 +38,18 @@
     length = box.height/width - 1.79;
     homeX = box.width * (mobile.matches?.5:.535);
     if (!drag) y=length;
-    dpr = Math.min(devicePixelRatio||1,2,Math.sqrt(2200000/(box.right*box.height)));
+    rise = opening ? 0 : nav.offsetHeight;
     left = opening ? 0 : box.left;
     const cw = opening ? welcome.clientWidth : box.right;
-    const ch = opening ? welcome.clientHeight : box.height;
+    const ch = opening ? welcome.clientHeight : box.height + rise;
+    dpr = Math.min(devicePixelRatio||1,2,Math.sqrt(2200000/(cw*ch)));
+    canvas.style.top = -rise+'px';
     canvas.style.left = -left+'px';
     canvas.style.width = cw+'px';
     canvas.style.height = ch+'px';
     canvas.width = Math.round(cw*dpr);
     canvas.height = Math.round(ch*dpr);
-    if (ctx) ctx.setTransform(dpr,0,0,dpr,left*dpr,0);
+    if (ctx) ctx.setTransform(dpr,0,0,dpr,left*dpr,rise*dpr);
     start();
   }
 
@@ -93,19 +97,16 @@
     const X=cx+dx*w, Y=top+dy*w;
     const joint=clamp(-Math.atan2(dx,Math.max(.25,dy))*.7+angle*.3,-1,1);
     const bx=X+Math.sin(joint)*w*.171, by=Y-Math.cos(joint)*w*.171;
-    const half=Math.max(.36,(length-.17)*.40);
+    // Ujung atas tetap di tepi layar saat kartu berpindah ke Beranda.
+    const anchorY=-rise-w*.06;
+    const half=Math.min(box.width-homeX-w*.07, Math.max(.36*w,((length-.17)*w+top+rise)*.40));
     if(ctx){
-      ctx.clearRect(-left,0,canvas.width/dpr,canvas.height/dpr);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(-left,top,canvas.width/dpr,canvas.height/dpr);
-      ctx.clip();
+      ctx.clearRect(-left,-rise,canvas.width/dpr,canvas.height/dpr);
       for(const side of [-1,1]){
         const slack=Math.max(0,dx*side)*.16;
-        ribbon(cx+side*half*w,top-w*.06,bx+side*w*.024,by,
+        ribbon(cx+side*half,anchorY,bx+side*w*.024,by,
           w*.116,side,w*(flex+side*slack));
       }
-      ctx.restore();
     }
     clip.style.transform='rotate('+(joint-angle)+'rad)';
     arm.style.transform='translate3d('+(X-150)+'px,'+Y+'px,0) rotate('+angle+'rad) scale('+(w/300)+')';
@@ -152,6 +153,7 @@
     const fade=stacked?smooth(t,3.29,3.8):smooth(t,2.58,3.6);
     const title=smooth(t,1.12,1.72);
     curtain.style.opacity=1-fade;
+    nav.style.setProperty('--menu-y',((fade-1)*115)+'%');
     nameplate.style.opacity=title*(1-smooth(t,2.45,2.99));
     nameplate.style.transform='translateY('+(1-title)*23+'px)';
     aura.style.opacity=light*.68+bloom*.32;
@@ -171,6 +173,8 @@
     pass.style.filter='';
     face.style.removeProperty('--gloss');
     root.classList.remove('opening-active');
+    nav.style.removeProperty('--menu-y');
+    for(const element of background) element.inert=false;
     if(welcome.open)welcome.close();
     x=vx=vy=spin=yaw=0; roll=.065;
     measure();
@@ -235,7 +239,7 @@
   welcome.addEventListener('cancel',e=>{e.preventDefault();finish();});
   welcome.addEventListener('click',finish);
   welcome.addEventListener('keydown',e=>{
-    if(e.key==='Enter'||e.key===' ') {e.preventDefault();finish();}
+    if(e.key==='Escape'||e.key==='Enter'||e.key===' ') {e.preventDefault();finish();}
   });
   window.addEventListener('popstate',finish);
   window.addEventListener('hashchange',finish);
@@ -253,12 +257,14 @@
   });
   new ResizeObserver(measure).observe(home);
   new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;start();}).observe(home);
-  if(root.classList.contains('opening-pending') && !reduced.matches && welcome.showModal && !scene.open && !scrollY){
+  if(root.classList.contains('opening-pending') && !reduced.matches && welcome.show && !scene.open && !scrollY){
     opening=true;
     root.classList.add('opening-active');
     card.inert=true;
     welcome.append(hang);
-    welcome.showModal();
+    // Menu muncul di atas tali selama transisi, tanpa menerima klik lebih awal.
+    for(const element of background) element.inert=true;
+    welcome.show();
     timer=setTimeout(finish,5300);
   }
   root.classList.remove('opening-pending');
