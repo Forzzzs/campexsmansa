@@ -103,10 +103,10 @@ body:has(#crewDialog[open]) {overflow:hidden}
   max-width:92vw;max-height:92dvh;overflow:visible;
 }
 #crewCard::backdrop{background:#1d1636b8}
-#crewCard button{display:block;border:none;background:#fff var(--art) no-repeat;cursor:zoom-out;border-radius:inherit}
+#crewCard button{display:block;position:relative;container-type:inline-size;width:min(88vw,56dvh,480px);border:none;background:#fff var(--art) no-repeat;cursor:zoom-out;border-radius:inherit}
 #crewCard button:focus-visible{outline:3px solid white;outline-offset:4px}
-#crewCard img{display:block;width:min(88vw,56dvh,480px);height:auto;border-radius:inherit}
-#crewDialog .role {position:absolute;top:21.5%;left:17%;display:flex;align-items:center;gap:1.6cqw;border-radius:2cqw;padding:1.4cqw 2.6cqw;background:var(--action);color:white;font-size:6.4cqw;font-weight:800;line-height:1}
+#crewCard img{display:block;width:100%;height:auto;border-radius:inherit}
+:is(#crewDialog,#crewCard) .role {position:absolute;top:21.5%;left:17%;display:flex;align-items:center;gap:1.6cqw;border-radius:2cqw;padding:1.4cqw 2.6cqw;background:var(--action);color:white;font-size:6.4cqw;font-weight:800;line-height:1}
 #crewDialog .role svg {width:1.15em;height:1.15em}
 #crewDialog .crew-note {text-align:center;display:grid;gap:5px;justify-items:center;color:var(--text-2)}
 

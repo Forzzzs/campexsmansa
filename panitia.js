@@ -84,12 +84,14 @@ function fromRect(dest,origin){
  return 'translate('+x+'px,'+y+'px) scale('+(o.width/d.width)+','+(o.height/d.height)+')';
 }
 
-function profile(card, person, role) {
+function profile(card, person, role = person.role) {
   const leader = card === lead;
-  card.setAttribute('aria-label', leader ? role+', '+person.name+', tutup divisi' : 'Perbesar kartu '+person.name);
+  const label = role ? role+', '+person.name : person.name;
+  const badge = role === 'Project Officer' ? icon('crown')+'PO' : role === 'Koordinator' ? 'KO' : role;
+  card.setAttribute('aria-label', leader ? label+', tutup divisi' : 'Perbesar kartu '+label);
   card.innerHTML = (leader ? layers : '') +
     '<span class="flip">'+cover+'<span class="profile" aria-hidden="true">'+
-      (leader ? '<span class="role">'+(role === 'Project Officer' ? icon('crown')+'PO' : 'KO')+'</span>' : '')+
+      (badge ? '<span class="role">'+badge+'</span>' : '')+
     '</span></span>';
   if (leader) {
     card.querySelector('.profile').style.setProperty('--art', 'url("'+person.art+'") center / cover');
@@ -97,14 +99,18 @@ function profile(card, person, role) {
     card.setAttribute('aria-haspopup','dialog');
     card.onclick = () => {
       detail.querySelector('button').style.setProperty('--art', card.querySelector('.profile').style.getPropertyValue('--art'));
-      detailImage.alt = person.name;
+      if (badge) detailImage.after(card.querySelector('.role').cloneNode(true));
+      detailImage.alt = label;
       detailImage.src = person.art;
       detail.showModal();
     };
   }
 }
 detail.onclick = () => detail.close();
-detail.onclose = () => detailImage.removeAttribute('src');
+detail.onclose = () => {
+  detailImage.removeAttribute('src');
+  detail.querySelector('.role')?.remove();
+};
 
 function renderMembers(d) {
   const total = d.members.length;

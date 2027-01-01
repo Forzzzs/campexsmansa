@@ -97,7 +97,7 @@ window.EXPO = (function () {
         members: [
           { name: "NASYIFAH KHAIRISMA E.", art: "assets/panitia/do-02.webp" },
           { name: "JIHAN FITRIANI ANNISA'", art: "assets/panitia/do-03.webp" },
-          { name: "M. KEVIN ALFARIZQI", art: "assets/panitia/do-04.webp" }
+          { name: "M. KEVIN ALFARIZQI", role: "VPO", art: "assets/panitia/do-04.webp" }
         ]
       },
       {
