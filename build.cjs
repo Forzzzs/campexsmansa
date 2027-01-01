@@ -47,7 +47,7 @@ const graph = {'@context':'https://schema.org','@graph':[
     eventStatus:'https://schema.org/EventScheduled',
     location:{'@type':'Place',name:'SMA Negeri 1 Gresik',address:{'@type':'PostalAddress',
       streetAddress:'Jl. Arif Rahman Hakim No. 1',addressLocality:'Gresik',addressRegion:'Jawa Timur',addressCountry:'ID'}},
-    organizer:{'@type':'Organization',name:'Panitia Campex 27',url:origin+'/panitia'}
+    organizer:{'@type':'Organization',name:'Panitia Campex 27',url:origin+'/panitia',logo:origin+'/assets/favicon.png'}
   }
 ]};
 const metadata=Object.fromEntries(Object.entries(pages).map(([url,{title,description}])=>[url,{title,description}]));
@@ -99,6 +99,7 @@ module.exports={pages,render,robots,sitemap};
 if(require.main===module){
   const out=path.join(__dirname,'dist');
   fs.mkdirSync(out,{recursive:true});
+  fs.copyFileSync(path.join(__dirname,'favicon.ico'),path.join(out,'favicon.ico'));
   // Denah hanya dikirim oleh API saat akses publik dibuka.
   fs.rmSync(path.join(out,'stand3d.js'),{force:true});
   for(const file of fs.readdirSync(__dirname)){
