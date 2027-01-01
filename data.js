@@ -95,9 +95,9 @@ window.EXPO = (function () {
         role: 'Project Officer',
         head: { name: "ACHMAD DANENDRA P.", art: "assets/panitia/do-01.webp" },
         members: [
+          { name: "M. KEVIN ALFARIZQI", role: "VPO", art: "assets/panitia/do-04.webp" },
           { name: "NASYIFAH KHAIRISMA E.", art: "assets/panitia/do-02.webp" },
-          { name: "JIHAN FITRIANI ANNISA'", art: "assets/panitia/do-03.webp" },
-          { name: "M. KEVIN ALFARIZQI", role: "VPO", art: "assets/panitia/do-04.webp" }
+          { name: "JIHAN FITRIANI ANNISA'", art: "assets/panitia/do-03.webp" }
         ]
       },
       {
