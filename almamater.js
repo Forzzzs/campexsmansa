@@ -16,7 +16,9 @@ export async function loadJacket(canvas, url, signal) {
     return new Uint8Array(data, bin + view.byteOffset, view.byteLength);
   };
   const badge = scene.images?.[0];
-  const bitmap = badge && await createImageBitmap(new Blob([bytes(badge.bufferView)], {type:badge.mimeType}));
+  const blendBadge = scene.materials.some(m => m.alphaMode === 'BLEND' && m.pbrMetallicRoughness.baseColorTexture);
+  const bitmap = badge && await createImageBitmap(new Blob([bytes(badge.bufferView)], {type:badge.mimeType}),
+    blendBadge ? {premultiplyAlpha:'premultiply'} : {});
   if (signal.aborted) { bitmap?.close(); return; }
   const gl = canvas.getContext('webgl', {alpha:true,antialias:true,powerPreference:'low-power'});
   if (!gl) { bitmap?.close(); throw Error('WebGL'); }
@@ -32,15 +34,19 @@ export async function loadJacket(canvas, url, signal) {
     gl.deleteProgram(program);
   }, {once:true});
   gl.bindTexture(gl.TEXTURE_2D,texture);
+  // Mipmap menjaga garis bordir tetap halus saat jas diputar atau diperkecil.
+  const powerOfTwo = n => (n & (n-1)) === 0;
+  const mipmap = blendBadge && bitmap && powerOfTwo(bitmap.width) && powerOfTwo(bitmap.height);
   if (bitmap) {
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,bitmap);
+    if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
     bitmap.close();
   } else {
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([255,255,255,255]));
   }
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,mipmap ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
 
   function attach(type, source) {
     const shader = gl.createShader(type);
@@ -81,9 +87,13 @@ export async function loadJacket(canvas, url, signal) {
       vec3 n = normalize(N);
       if(n.z < 0.) n = -n;
       vec3 base = dye;
+      float alpha = 1.;
       if (finish.y > 0.5) {
         vec4 t = texture2D(logo, tex);
-        if(t.a < .48) discard;
+        if (finish.y > 1.5) {
+          alpha = t.a;
+          t.rgb /= max(alpha, .001);
+        } else if(t.a < .48) discard;
         base = pow(t.rgb,vec3(2.2));
       }
       vec3 key = normalize(vec3(-.63,.78,.72));
@@ -91,12 +101,13 @@ export async function loadJacket(canvas, url, signal) {
       float shine = pow(max(dot(n,normalize(key+vec3(0.,0.,1.))),0.),mix(16.,48.,finish.x));
       float rim = pow(1.-n.z,3.) * max(0.,.6+n.y);
       vec3 c = base*light + shine*mix(vec3(.017),vec3(.65,.52,.29),finish.x) + rim*vec3(.12,.15,.2);
-      gl_FragColor = vec4(pow(ao*c,vec3(1./2.2)),1.);
+      gl_FragColor = vec4(pow(ao*c,vec3(1./2.2)),alpha);
     }`);
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error('Shader');
   gl.useProgram(program);
   gl.enable(gl.DEPTH_TEST);
+  gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
   const angle = gl.getUniformLocation(program,'angle');
   const dye = gl.getUniformLocation(program,'dye');
   const finish = gl.getUniformLocation(program,'finish');
@@ -141,8 +152,11 @@ export async function loadJacket(canvas, url, signal) {
       } else gl.disableVertexAttribArray(attrs[3]);
       const [r,g,b] = material.baseColorFactor;
       gl.uniform3f(dye,r,g,b);
-      gl.uniform2f(finish,material.metallicFactor,material.baseColorTexture ? 1 : 0);
+      const blend = blendBadge && material.baseColorTexture;
+      if (blend) gl.enable(gl.BLEND);
+      gl.uniform2f(finish,material.metallicFactor,blend ? 2 : material.baseColorTexture ? 1 : 0);
       gl.drawElements(gl.TRIANGLES,index.count,gl.UNSIGNED_SHORT,indexStart);
+      if (blend) gl.disable(gl.BLEND);
     }
   };
 }
