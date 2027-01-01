@@ -21,6 +21,7 @@ const db=new DatabaseSync(path.join(state,'dream.sqlite'));
 db.exec(`
 PRAGMA foreign_keys=ON;
 PRAGMA secure_delete=ON;
+CREATE TABLE IF NOT EXISTS settings(key TEXT PRIMARY KEY, value INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS cards(
  id TEXT PRIMARY KEY, author TEXT NOT NULL, school TEXT NOT NULL, message TEXT NOT NULL,
  color INTEGER, sticker INTEGER, created_at TEXT NOT NULL, hidden INTEGER DEFAULT 0, photo INTEGER
@@ -93,6 +94,14 @@ async function api(req,res,q){
   const sid=hash(cookies.dreamAdmin||''), admin=sessions.get(sid)?.until>Date.now();
   const authorize=()=>{if(!admin)fail(401,'Masuk sebagai admin untuk melanjutkan.')};
   const source=hash(req.socket.remoteAddress||'');
+  if(req.method==='GET'&&q.has('denah')){
+    if(q.has('admin'))authorize();
+    const open=db.prepare("SELECT value FROM settings WHERE key='denah'").get()?.value===1;
+    if(q.get('denah')!=='script')return json(res,{open});
+    if(!open)return json(res,{open:false},403);
+    res.setHeader('Content-Type','text/javascript; charset=utf-8');
+    return res.end(fs.readFileSync(path.join(web,'stand3d.js')));
+  }
   if(req.method==='GET'&&q.has('photo')){
     const size=q.get('size')==='full'?'full':'small';
     const pic=db.prepare('SELECT '+size+' AS contents FROM photos JOIN cards USING(id) WHERE id=? AND (hidden=0 OR ?)').get(q.get('photo'),+admin);
@@ -115,6 +124,12 @@ async function api(req,res,q){
   }
   if(req.method!=='POST')fail(405,'Metode tidak didukung.');
   const b=await read(req), id=b.id;
+  if(b.action==='setDenah'){
+    authorize();
+    if(typeof b.open!=='boolean')fail(400,'Status denah tidak valid.');
+    db.prepare("INSERT OR REPLACE INTO settings(key,value) VALUES('denah',?)").run(+b.open);
+    return json(res,{open:b.open});
+  }
   if(b.action==='login'){
     limit('admin'+source,10,300);
     const pass=typeof b.password==='string'&&b.password.length<=128?b.password:'';
@@ -179,6 +194,7 @@ createServer(async(req,res)=>{
     for(const [pattern,target] of rules)if(pattern.test(page)){page=target;break}
     if(page.endsWith('.json')&&page!=='/stories.json')fail(404,'Tidak ditemukan.');
     if(!/^\/(assets\/((panitia|stories)\/)?)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(page) && !/^\/assets\/jas-\d{2}\.glb\.gz$/.test(page))fail(404,'Tidak ditemukan.');
+    if(page==='/stand3d.js')fail(404,'Tidak ditemukan.');
     const type=types[path.extname(page)],file=path.join(web,page);
     if(!type||!fs.existsSync(file))fail(404,'Tidak ditemukan.');
     res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'});

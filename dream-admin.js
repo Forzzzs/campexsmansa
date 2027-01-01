@@ -1,6 +1,15 @@
 (() => {
   'use strict';
   const $ = s => document.querySelector(s);
+  const mapAdmin=location.pathname.replace(/\/$/,'')==='/denah/admin';
+  const endpoint='/api/dreams?admin=1'+(mapAdmin?'&denah=1':'');
+  if(mapAdmin){
+    document.title='Admin Denah 3D · Campex 27';
+    $('#login h1').textContent='Admin Denah 3D';
+    const link=$('header a[href="/dream"]');
+    link.href='/denah';
+    link.textContent='Denah 3D';
+  }
   let rows = [], selected = null, limit = 20, toast, version = 0;
   function notify(text) {
     $('#notice').textContent=text;
@@ -14,7 +23,7 @@
     $('#checking').hidden=true;
     $('#login').reset();
     $('#login').hidden=false;
-    $('#dashboard').hidden=$('#logout').hidden=true;
+    $('#mapPanel').hidden=$('#dashboard').hidden=$('#logout').hidden=true;
     $('#list').replaceChildren();
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     $('#zoom img').removeAttribute('src');
@@ -23,7 +32,7 @@
     const controller=new AbortController();
     const timer=action ? null : setTimeout(()=>controller.abort(),10000);
     try {
-      const res=await fetch('/api/dreams?admin=1',action ? {
+      const res=await fetch(endpoint,action ? {
         method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data})
       }:{cache:'no-store',signal:controller.signal});
       if(res.status===401) {
@@ -32,7 +41,8 @@
       }
       const out=await res.json();
       if(!res.ok)throw new Error(out.error);
-      if(!action&&!Array.isArray(out.rows))throw new Error('Data kartu belum tersedia.');
+      if(!action&&mapAdmin&&typeof out.open!=='boolean')throw new Error('Status denah tidak tersedia.');
+      if(!action&&!mapAdmin&&!Array.isArray(out.rows))throw new Error('Data kartu belum tersedia.');
       return out;
     }catch(e){
       if(controller.signal.aborted)throw new Error('Pemuatan terlalu lama. Coba lagi.');
@@ -89,14 +99,38 @@
     $('#list').replaceChildren(...view.slice(0,limit).map(card));
     $('#more').hidden=limit>=view.length;
   }
+  function renderMap(open){
+    $('#mapStatus').textContent=open?'Denah terbuka':'Denah ditutup';
+    $('#mapDetails').textContent=open
+      ? 'Pengunjung bisa menjelajahi denah 3D dan memilih stand.'
+      : 'Semua tautan menuju denah dan detail stand menampilkan “Coming Soon”.';
+    const toggle=$('#mapToggle');
+    toggle.disabled=false;
+    toggle.textContent=open?'Tutup denah':'Buka denah';
+    toggle.className=open?'danger':'primary';
+    toggle.onclick=()=>run(toggle,async()=>{
+      const seq=++version;
+      const result=await request('setDenah',{open:!open});
+      if(seq!==version)return;
+      if(result.open !== !open)throw new Error('Status denah belum tersimpan.');
+      renderMap(result.open);
+      notify(result.open?'Denah 3D sudah dibuka.':'Denah 3D sudah ditutup.');
+    });
+  }
   async function load(){
     const seq=++version;
     const result=await request();
     if(result&&seq===version){
       $('#checking').hidden=true;
-      rows=result.rows;
       $('#login').hidden=true;
-      $('#dashboard').hidden=$('#logout').hidden=false;
+      $('#logout').hidden=false;
+      if(mapAdmin){
+        $('#mapPanel').hidden=false;
+        renderMap(result.open);
+        return;
+      }
+      rows=result.rows;
+      $('#dashboard').hidden=false;
       render();
     }
   }
@@ -138,6 +172,8 @@
   start();
   window.addEventListener('pageshow',e=>{if(e.persisted)start()});
   document.addEventListener('visibilitychange',()=>{
-    if(!document.hidden&&!$('#dashboard').hidden)load().catch(()=>notify('Gagal memperbarui kartu. Tekan Muat ulang.'));
+    if(document.hidden || $('#logout').hidden)return;
+    if(mapAdmin && !$('#mapToggle').disabled)load().catch(()=>notify('Gagal memperbarui status denah.'));
+    if(!mapAdmin)load().catch(()=>notify('Gagal memperbarui kartu. Tekan Muat ulang.'));
   });
 })();

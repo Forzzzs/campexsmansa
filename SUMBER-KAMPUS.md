@@ -34,7 +34,7 @@ Data mengikuti daftar panitia dengan ejaan Universitas Gadjah Mada dan Politekni
 | 28 | BINUS University | [Wikimedia](https://upload.wikimedia.org/wikipedia/id/a/a2/Logo_Binus_University.png) |
 | 29 | Telkom University | [telkomuniversity.ac.id](https://telkomuniversity.ac.id/wp-content/uploads/fbrfg/favicon.svg) |
 | 30 | Institut Teknologi Sepuluh Nopember | [Wikimedia](https://upload.wikimedia.org/wikipedia/id/0/01/Institut_Teknologi_Sepuluh_Nopember_seal.svg) |
-| 31 | Institut Teknologi Bandung | [itb.ac.id](https://itb.ac.id/assets/images/Logo%20ITB_COLOR_2026@4x.png) |
+| 31 | Institut Teknologi Bandung | [itb.ac.id](https://itb.ac.id/assets/images/Logo%20ITB_COLOR_2026@4x.png) · [Ganesha untuk bordir jas](https://itb.ac.id/images/logo-itb-small.png) |
 | 32 | IPB University | [Wikimedia](https://upload.wikimedia.org/wikipedia/id/0/0f/Logo_IPB.png) |
 | 33 | Institut Teknologi PLN | [Wikimedia](https://upload.wikimedia.org/wikipedia/commons/4/4e/LOGO_IT_PLN.png) |
 | 34 | Institut Teknologi Adhi Tama Surabaya | [itats.ac.id](https://itats.ac.id/wp-content/uploads/2018/11/favicon.jpg) |

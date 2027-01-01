@@ -243,6 +243,11 @@ main>#dream.sec {min-height:calc(100svh - var(--nav))}
 }
 @media(forced-colors:active){.wordmark>span,.welcome-name,.splash .intro h1{-webkit-text-fill-color:CanvasText}}
 
+#scene:not(.available) :is(#hero3d,#heroFallback,#ctrls,#bpanel){display:none}
+#sceneSoon{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:18px;background:var(--paper);isolation:isolate}
+#sceneSoon img{object-fit:contain}
+#sceneSoon h2{font-size:clamp(2.5rem,10vw,7.5rem);font-weight:900;letter-spacing:-.065em;line-height:1.15;padding-inline:.06em;background:var(--brand);background-clip:text;color:transparent}
+@media(forced-colors:active){#sceneSoon h2{color:CanvasText}}
 #sceneLoading {position:absolute;inset:0;margin:auto;width:36px;height:36px;border:4px solid #d4d5ea;border-top-color:#743cbc;border-radius:50%;animation:scene-load 1s linear infinite}
 @keyframes scene-load {to{transform:rotate(1turn)}}
 #rail {display:grid;grid-template-columns:repeat(4,1fr);gap:12px}

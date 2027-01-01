@@ -2,12 +2,14 @@ import {get, head, put, del, BlobPreconditionFailedError, BlobServiceRateLimited
 import {randomBytes,randomUUID,createHash,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
 import {setTimeout as wait} from 'node:timers/promises';
+import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 
 const derive=promisify(scrypt);
 const token=()=>randomBytes(32).toString('base64url');
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const options={access:'private',addRandomSuffix:false};
+const mapSetting='settings/denah-v1.json';
 const meta='dream/wall-v1.json';
 const limits=new Map();
 function fail(status,message){throw Object.assign(new Error(message),{status})}
@@ -134,6 +136,16 @@ async function api(req,res){
     if(!await authorized())fail(401,'Masuk sebagai admin untuk melanjutkan.');
   }
   const address=hash(req.headers['x-real-ip']||req.socket?.remoteAddress||'');
+  if(req.method==='GET'&&q.has('denah')){
+    if(q.has('admin'))await requireAdmin();
+    const setting=await readBlob(mapSetting);
+    const open=!!setting && (await new Response(setting.stream).json()).open===true;
+    if(q.get('denah')!=='script')return res.json({open});
+    if(!open)return res.status(403).json({open:false});
+    const script=await readFile(new URL('../stand3d.js',import.meta.url));
+    res.setHeader('Content-Type','text/javascript; charset=utf-8');
+    return res.end(script);
+  }
   if(req.method==='GET'&&q.has('photo')){
     const id=q.get('photo');
     if(!/^[0-9a-f-]{36}$/.test(id))fail(404,'Foto tidak tersedia.');
@@ -151,6 +163,12 @@ async function api(req,res){
   const b=req.method==='POST'?req.body:{};
   if(!b||typeof b!=='object'||Array.isArray(b))fail(400,'Kiriman tidak valid.');
   const {action,id}=b;
+  if(action==='setDenah'){
+    await requireAdmin();
+    if(typeof b.open!=='boolean')fail(400,'Status denah tidak valid.');
+    await put(mapSetting,JSON.stringify({open:b.open}),{...options,contentType:'application/json',allowOverwrite:true});
+    return res.json({open:b.open});
+  }
   if(action==='login'){
     limit('login'+address,8,300);
     const {salt,verifier}=JSON.parse(process.env.DREAM_ADMIN_AUTH);

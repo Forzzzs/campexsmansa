@@ -99,7 +99,10 @@ module.exports={pages,render,robots,sitemap};
 if(require.main===module){
   const out=path.join(__dirname,'dist');
   fs.mkdirSync(out,{recursive:true});
+  // Denah hanya dikirim oleh API saat akses publik dibuka.
+  fs.rmSync(path.join(out,'stand3d.js'),{force:true});
   for(const file of fs.readdirSync(__dirname)){
+    if(file==='stand3d.js')continue;
     if(file==='assets'||/\.(css|js)$/.test(file)||/^(dream-admin\.html|stories\.json|google[a-f0-9]+\.html)$/.test(file)){
       fs.cpSync(path.join(__dirname,file),path.join(out,file),{recursive:true});
     }

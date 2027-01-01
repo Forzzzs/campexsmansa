@@ -12,12 +12,18 @@
 .opening-pending body::after{content:"";position:fixed;inset:0;z-index:200;background:#fff;pointer-events:none}
 .opening-active{overflow:hidden}
 .welcome{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:none;margin:0;color:var(--text);overflow:hidden;isolation:isolate}
-.welcome::backdrop{background:transparent}
+.opening-active .welcome{z-index:69}
+.opening-active .nav{transform:translateY(var(--menu-y,-115%));pointer-events:none}
 .welcome:focus{outline:none}
 .curtain{position:absolute;inset:0;background:#fff;overflow:hidden}
 .aura{position:absolute;left:50%;top:47%;width:min(126vh,144vw);aspect-ratio:1;transform:translate(-50%,-50%);opacity:0;background:radial-gradient(closest-side,#ffca984d 0%,#ffccd758 24%,#a691fc38 45%,transparent 93%)}
 .welcome-name{position:absolute;top:79%;left:0;width:fit-content;font-size:clamp(1.65rem,min(7.4vw,6.2vh),4.6rem);font-weight:900;text-align:center;letter-spacing:-.065em;line-height:1;opacity:0}
 .welcome-name span{color:var(--green)}
+.welcome .intro-actions{display:none}
+@media(max-width:760px){
+  .opening-active .intro-actions{visibility:hidden}
+  .welcome .intro-actions{display:flex;visibility:visible;position:absolute;bottom:100%;left:0;right:0;margin:0;z-index:3;pointer-events:none}
+}
 .welcome .hang{pointer-events:none}
 .welcome #idCard{pointer-events:none}
 .welcome .arm{filter:drop-shadow(0 15px 24px #48357938)}
@@ -63,7 +69,6 @@
   .intro-actions{margin-top:18px}
   .intro-actions .btn{font-size:clamp(.75rem,3.45vw,.92rem);padding-inline:clamp(11px,3.6vw,19px);gap:7px}
   .key-art{height:min(121vw,530px,max(348px,100svh - 374px));width:min(100%,480px)}
-  .key-art:before{content:"";position:absolute;left:12%;right:12%;height:5px;top:-4px;border-radius:6px;background:linear-gradient(#c8cadd,#7c7a92 65%);box-shadow:0 1px 2px #0009}
 }
 @media(max-height:440px){.welcome-name{top:82%;font-size:1.35rem}}
 @media(prefers-reduced-motion:reduce){.plastic{transition:none}}

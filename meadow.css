@@ -1,7 +1,7 @@
 /* Navigasi dan penanda menu */
 :root{--nav:96px;--band:62px;--page-motion:cubic-bezier(.22,.8,.25,1)}
 .nav,.nav.scrolled{background:#fefeff;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
-.nav:before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,#caf2db,white 30%,white 65%,#ffd6e3);pointer-events:none}
+.nav:before,.splash-in:before{content:"";position:absolute;inset:0 0 auto;height:var(--nav);background:linear-gradient(100deg,#caf2db,white 30%,white 65%,#ffd6e3);pointer-events:none}
 .nav-in{position:relative;width:min(94%,1520px);height:70px;padding:0 15px 0 25px;gap:14px;border-radius:60px;border:1px solid #dcd9ef;background:#ffffffed;box-shadow:0 4px 0 #5940800c,0 7px 21px #43339009;transition:box-shadow .32s,background .32s}
 .scrolled .nav-in{background:white;box-shadow:0 4px 0 #544c9b13,0 8px 24px #513c8415}
 .wordmark{letter-spacing:-.066em;font-size:clamp(21px,1.75vw,27px)}
@@ -31,8 +31,16 @@
  .nav-burger span{background:#5233a3}
  @keyframes menu-open{from{transform:translateY(-8px) scale(.985);opacity:0}}
 }
+/* Tali melewati bagian belakang menu sampai tepi atas Beranda. */
+.nav:not(.scrolled):has([data-route="hero"].on){background:transparent}
+.nav:not(.scrolled):has([data-route="hero"].on):before{opacity:0}
+.nav:before{transition:opacity .2s}
+.nav:has([data-route="hero"].on) .nav-in{background:white}
+
 /* Padang rumput */
-.splash{--panorama:100vw}
+.splash{--panorama:100vw;margin-top:calc(-1 * var(--nav));padding-top:var(--nav)}
+.splash .sky{top:var(--nav)}
+.splash-in:before{z-index:-1}
 .splash-in{min-height:clamp(550px,calc(100svh - var(--nav) - var(--band)),880px);padding-inline:max(var(--gutter),7.4%);grid-template-columns:.95fr 1.05fr}
 .splash .intro{padding:0;margin-bottom:clamp(66px,7vw,128px)}
 .splash .intro h1{font-size:clamp(4rem,min(8.15vw,13.3svh),8.5rem)}
@@ -59,12 +67,11 @@
 @media(max-width:760px){
  .splash{--panorama:clamp(620px,125vw,920px)}
  .splash-in{display:flex;flex-direction:column;align-items:center;min-height:0;padding-inline:var(--gutter);gap:0}
- .splash .intro{margin:0;align-self:stretch;padding:clamp(24px,4svh,42px) 0 26px;text-align:center}
+ .splash .intro{margin:0;align-self:stretch;padding:clamp(43px,9vw,60px) 0 19px;text-align:center;z-index:4}
  .splash .intro h1{font-size:clamp(3.4rem,min(17.5vw,8.4svh),5.3rem);margin-bottom:14px}
  .intro-text{margin:auto;max-width:390px;font-size:clamp(.86rem,3.6vw,1rem);text-wrap:balance}
  .intro-actions{justify-content:center;gap:9px;margin-top:16px}
- .splash .key-art{height:clamp(335px,calc(100svh - 463px),505px);width:min(100%,500px);margin-bottom:35px}
- .key-art:before{height:4px;left:17%;right:17%;background:linear-gradient(#e5dfef,#8a7ba9);box-shadow:0 1px 3px #4136642e}
+ .splash .key-art{height:clamp(335px,calc(100svh - 470px),505px);width:min(100%,500px);margin-bottom:35px}
  .landscape .stag{width:min(25vw,131px);left:1.5%;bottom:14px}
  .landscape .fawn{left:auto;right:2%;width:min(23vw,116px);bottom:10px}
  .landscape .grove{width:101%;height:clamp(141px,42vw,218px)}
@@ -155,8 +162,6 @@ main>.sec:not(#kuis) .sky:after{background-position:49% top,81% 50%}
   .sky:after{inset-inline:0;height:calc(var(--height)*.6)}
   #hero .sky:after,.curtain .sky:after,#kuis .sky:after,main>.sec:not(#kuis) .sky:after{background-position:3% center,97% top}
   main>.sec:not(#kuis){padding-top:clamp(57px,10vw,85px)}
-  .splash .intro{padding-top:clamp(43px,9vw,60px);padding-bottom:19px}
-  .splash .key-art{height:clamp(335px,calc(100svh - 470px),505px)}
 }
 @media(prefers-reduced-motion:no-preference){
   #kuis .sec-head{translate:0 calc(var(--enter,0) * 46px)}
