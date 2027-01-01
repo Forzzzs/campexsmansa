@@ -139,8 +139,13 @@ root.innerHTML = `
           ></textarea>
         </label>
         <div id="media" hidden>
-          <video muted playsinline autoplay hidden></video
-          ><img id="thumb" alt="Pratinjau foto" hidden /><button
+          <video muted playsinline autoplay hidden></video>
+          <div id="frame" hidden>
+            <canvas id="thumb" width="960" height="578" tabindex="0"
+              aria-label="Posisi foto" aria-describedby="moveHint"></canvas>
+            <div class="sticker" aria-hidden="true"></div>
+          </div>
+          <button
             class="x"
             id="removePhoto"
             type="button"
@@ -154,6 +159,25 @@ root.innerHTML = `
             aria-label="Ambil foto"
             hidden
           ></button>
+        </div>
+        <div id="framing" hidden>
+          <div class="frameHeader">
+            <span id="moveHint">Geser foto untuk mengatur posisi.</span>
+            <button type="button" id="guides" aria-pressed="false" aria-label="Tampilkan kisi foto">
+              <i data-i="grid"></i>Kisi
+            </button>
+          </div>
+          <div class="zoomRow">
+            <label for="zoom">Zoom</label>
+            <input id="zoom" type="range" min="1" max="300" value="100" step="any" />
+            <span id="scaleValue"></span>
+          </div>
+          <div class="frameActions">
+            <button type="button" id="fitPhoto">Foto utuh</button>
+            <button type="button" id="fillPhoto">Isi bingkai</button>
+            <button type="button" id="centerPhoto">Tengahkan</button>
+          </div>
+          <small id="quality" hidden></small>
         </div>
         <div class="pair photoButtons">
           <button type="button" id="camera">
@@ -199,6 +223,7 @@ root.innerHTML = `
 `;
 $('style').textContent = css;
 const shapes = {
+  grid: 'M3 3H21V21H3Z M9 3V21 M15 3V21 M3 9H21 M3 15H21',
   pen: 'M14 5l5 5 M4 15 16 3q1.5-1.5 3 0l2 2q1.5 1.5 0 3L9 20l-6 1z M13 21h8',
   heart:
     'M20.7 5.8C18.4 3.3 14.3 3.6 12 6.4 9.6 3.6 5.6 3.3 3.3 5.8-.6 10.3 4.4 15.6 12 21 19.6 15.6 24.6 10.3 20.7 5.8Z',
@@ -627,6 +652,7 @@ function choices() {
       }),
   );
   els.message.style.setProperty('--paper', papers[chosen]);
+  $('#frame .sticker').innerHTML = sticker(decal);
 }
 els.message.oninput = () =>
   ($('#count').textContent = els.message.value.length + '/250');
@@ -644,10 +670,16 @@ function stop() {
 }
 function clearPhoto() {
   epoch++;
+  clearTimeout(encodeTimer);
+  cancelAnimationFrame(paintFrame);
+  pointers.clear();
+  if (crop) thumb.getContext('2d', {alpha:false})?.clearRect(0, 0, thumb.width, thumb.height);
+  crop = null;
+  frame.classList.remove('adjusting', 'guides');
+  $('#guides').setAttribute('aria-pressed', 'false');
+  frame.hidden = $('#framing').hidden = true;
   stop();
   photo = '';
-  $('#thumb').hidden = true;
-  $('#thumb').removeAttribute('src');
   $('#media').hidden = true;
   $('#compression').textContent = 'Foto opsional';
   $('#send').disabled = sending;
@@ -718,7 +750,7 @@ $('#file').onchange = async (e) => {
         img.src = url;
         await img.decode();
       }
-      if (id === epoch) await compress(img, f.size);
+      if (id === epoch) startCrop(img, f.size);
     } finally {
       img?.close?.();
       if (url) URL.revokeObjectURL(url);
@@ -731,41 +763,131 @@ $('#file').onchange = async (e) => {
   }
 };
 $('#snap').onclick = () => {
-  if (video.videoWidth) compress(video, 0);
+  if (!video.videoWidth) return;
+  try {
+    startCrop(video, 0);
+  } catch {
+    clearPhoto();
+    $('#error').textContent = 'Foto tidak terbaca. Coba ambil foto lagi.';
+  }
 };
-async function compress(img, bytes) {
+
+// Koordinat tetap mengikuti foto pada Dream Pass, termasuk saat layar diputar.
+const frame = $('#frame'), thumb = $('#thumb'), zoom = $('#zoom');
+const pointers = new Map();
+let crop, paintFrame, encodeTimer;
+function startCrop(img, bytes) {
+  const w = img.videoWidth || img.width, h = img.videoHeight || img.height;
+  const source = document.createElement('canvas');
+  const factor = Math.min(1, 2560 / Math.max(w, h));
+  source.width = Math.max(1, Math.round(w * factor));
+  source.height = Math.max(1, Math.round(h * factor));
+  const ctx = source.getContext('2d');
+  if (img === video) {
+    ctx.translate(source.width, 0);
+    ctx.scale(-1, 1);
+  }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, source.width, source.height);
+  stop();
+  const sx = thumb.width / source.width, sy = thumb.height / source.height;
+  const fill = Math.max(sx, sy);
+  crop = {source, bytes, fill, fit: Math.min(sx, sy) / fill, scale: 1, x: 0, y: 0};
+  zoom.min = crop.fit * 100;
+  $('#quality').textContent = fill > 1.6
+    ? 'Foto bisa terlihat buram. Pilih foto beresolusi lebih tinggi.'
+    : 'Foto bisa terlihat buram. Kurangi zoom agar lebih jelas.';
+  $('#media').hidden = frame.hidden = $('#framing').hidden = false;
+  adjust(1, 0, 0);
+  $('#framing').scrollIntoView({block:'nearest'});
+}
+function paint() {
+  const {source, scale, fill, x, y} = crop;
+  const ctx = thumb.getContext('2d', {alpha:false});
+  const w = source.width * fill * scale, h = source.height * fill * scale;
+  ctx.fillStyle = '#f1edff';
+  ctx.fillRect(0, 0, thumb.width, thumb.height);
+  ctx.imageSmoothingQuality = pointers.size ? 'low' : 'high';
+  ctx.drawImage(source, (thumb.width - w) / 2 + x, (thumb.height - h) / 2 + y, w, h);
+}
+function adjust(scale, x, y) {
+  if (!crop || sending) return;
   const id = ++epoch;
+  const {source, fill, fit} = crop;
+  const clamp = (value, bound) => Math.max(-bound, Math.min(bound, value));
+  crop.scale = Math.max(fit, Math.min(3, scale));
+  const factor = fill * crop.scale;
+  crop.x = clamp(x, Math.abs(source.width * factor - thumb.width) / 2);
+  crop.y = clamp(y, Math.abs(source.height * factor - thumb.height) / 2);
+  zoom.value = crop.scale * 100;
+  $('#scaleValue').textContent = Math.round(crop.scale * 100) + '%';
+  $('#quality').hidden = factor <= 1.6;
+  photo = '';
+  $('#send').disabled = true;
+  frame.classList.add('adjusting');
+  cancelAnimationFrame(paintFrame);
+  paintFrame = requestAnimationFrame(paint);
+  clearTimeout(encodeTimer);
+  if (!pointers.size) encodeTimer = setTimeout(() => {
+    frame.classList.remove('adjusting');
+    paint();
+    compress(id, crop.bytes);
+  }, 240);
+}
+$('#guides').onclick = (event) => {
+  event.currentTarget.setAttribute('aria-pressed', String(frame.classList.toggle('guides')));
+};
+$('#fitPhoto').onclick = () => adjust(crop.fit, 0, 0);
+$('#fillPhoto').onclick = () => adjust(1, 0, 0);
+$('#centerPhoto').onclick = () => adjust(crop.scale, 0, 0);
+zoom.oninput = () => {
+  const next = Number(zoom.value) / 100, ratio = next / crop.scale;
+  adjust(next, crop.x * ratio, crop.y * ratio);
+};
+thumb.onkeydown = (event) => {
+  const move = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]}[event.key];
+  if (!move) return;
+  event.preventDefault();
+  const step = event.shiftKey ? 60 : 12;
+  adjust(crop.scale, crop.x + move[0] * step, crop.y + move[1] * step);
+};
+function gesture() {
+  const [a, b = a] = pointers.values();
+  const rect = thumb.getBoundingClientRect();
+  return {
+    x: (((a.clientX + b.clientX) / 2 - rect.left) / rect.width - .5) * thumb.width,
+    y: (((a.clientY + b.clientY) / 2 - rect.top) / rect.height - .5) * thumb.height,
+    span: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+  };
+}
+thumb.onpointerdown = (event) => {
+  if (!crop || sending || event.button !== 0 || pointers.size >= 2) return;
+  thumb.setPointerCapture(event.pointerId);
+  pointers.set(event.pointerId, event);
+  adjust(crop.scale, crop.x, crop.y);
+};
+thumb.onpointermove = (event) => {
+  if (!pointers.has(event.pointerId)) return;
+  const before = gesture();
+  pointers.set(event.pointerId, event);
+  const after = gesture();
+  const scale = Math.max(crop.fit, Math.min(3, crop.scale * after.span / before.span));
+  const ratio = scale / crop.scale;
+  adjust(scale, after.x + (crop.x - before.x) * ratio, after.y + (crop.y - before.y) * ratio);
+};
+thumb.onpointerup = thumb.onpointercancel = thumb.onlostpointercapture = (event) => {
+  if (pointers.delete(event.pointerId)) adjust(crop.scale, crop.x, crop.y);
+};
+async function compress(id, bytes) {
   $('#compression').textContent = 'Mengompres foto…';
   $('#send').disabled = true;
   $('#error').textContent = '';
   try {
-    const w = img.videoWidth || img.width,
-      h = img.videoHeight || img.height;
-    const sw = Math.min(w, h * 1.5),
-      sh = sw / 1.5;
-    const c = document.createElement('canvas');
-    c.width = Math.min(960, Math.round(sw));
-    c.height = Math.round(c.width / 1.5);
-    const ctx = c.getContext('2d', { alpha: false });
-    if (!bytes) {
-      ctx.translate(c.width, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(
-      img,
-      (w - sw) / 2,
-      (h - sh) / 2,
-      sw,
-      sh,
-      0,
-      0,
-      c.width,
-      c.height,
-    );
-    stop();
+    let c = thumb;
     let blob;
     for (let n = 0; n < 3; n++) {
       for (const q of [0.84, 0.73, 0.6, 0.46]) {
+        if (id !== epoch) return;
         blob = await new Promise((resolve) =>
           c.toBlob(resolve, 'image/webp', q),
         );
@@ -776,13 +898,11 @@ async function compress(img, bytes) {
         if (blob && blob.size <= 122880) break;
       }
       if (blob && blob.size <= 122880) break;
-      const copy = document.createElement('canvas');
-      copy.width = c.width;
-      copy.height = c.height;
-      copy.getContext('2d').drawImage(c, 0, 0);
-      c.width = Math.floor(c.width * 0.76);
-      c.height = Math.round(c.width / 1.5);
-      ctx.drawImage(copy, 0, 0, c.width, c.height);
+      if (id !== epoch) return;
+      if (c === thumb) c = document.createElement('canvas');
+      c.width = Math.round(thumb.width * 0.76 ** (n + 1));
+      c.height = Math.round(thumb.height * 0.76 ** (n + 1));
+      c.getContext('2d').drawImage(thumb, 0, 0, c.width, c.height);
     }
     if (!blob || blob.size > 122880) throw Error();
     const url = await new Promise((ok, fail) => {
@@ -793,8 +913,6 @@ async function compress(img, bytes) {
     });
     if (id !== epoch) return;
     photo = url;
-    $('#thumb').src = url;
-    $('#media').hidden = $('#thumb').hidden = false;
     $('#compression').textContent = (bytes ? Math.ceil(bytes / 1024) + ' KB → ' : 'Foto ') + Math.ceil(blob.size / 1024) + ' KB';
   } catch {
     if (id === epoch) {

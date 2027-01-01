@@ -296,6 +296,7 @@ label,
 }
 form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 13px;
 }
 small {
@@ -395,14 +396,81 @@ textarea {
 #media {
   position: relative;
 }
-#media img,
+#thumb,
 video {
   width: 100%;
-  aspect-ratio: 1.51;
+  aspect-ratio: 746 / 449;
   object-fit: cover;
   display: block;
   border-radius: 15px;
 }
+#frame {
+  position: relative;
+  margin-bottom: 6%;
+}
+#thumb {
+  --deer-mode: system;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+#thumb:focus-visible, #zoom:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+#frame.adjusting #thumb { cursor: grabbing }
+#frame:is(.adjusting,.guides)::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 15px;
+  background:
+    linear-gradient(to right, transparent calc(100% - 1px), #fff9 0) 0 0 / calc(100% / 3) 100%,
+    linear-gradient(to bottom, transparent calc(100% - 1px), #fff9 0) 0 0 / 100% calc(100% / 3);
+}
+#frame .sticker {
+  position: absolute;
+  width: 24%;
+  right: -3%;
+  bottom: -14%;
+}
+#framing {display: grid;gap: 6px}
+#moveHint {color: #51476d;font-size: 13px;font-weight: 550;line-height: 1.4}
+.frameHeader, .zoomRow, .frameActions {display: flex;align-items: center;gap: 8px}
+.frameHeader {justify-content: space-between}
+#guides {
+  flex: none;
+  padding: 8px 10px;
+  gap: 5px;
+  background: #f1edff;
+  color: #503b94;
+  font-size: 13px;
+  border-radius: 12px;
+}
+#guides .ico {width: 17px;height: 17px}
+#guides[aria-pressed=true] {background: #6941b6;color: white}
+#zoom {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  height: 36px;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  accent-color: #7541c1;
+}
+#scaleValue {min-width: 4ch;text-align: right;font-variant-numeric: tabular-nums}
+.frameActions button {
+  flex: 1;
+  min-height: 40px;
+  font-size: clamp(12px, 3.5vw, 14px);
+  color: #503b94;
+  border: 1px solid #d9d2ec;
+  border-radius: 12px;
+}
+.frameActions button:hover {background: #f1edff}
+#quality {color: #904415}
 video {
   transform: scaleX(-1);
 }
@@ -793,7 +861,7 @@ video {
 .snapshot > img {
   display: block;
   width: 100%;
-  aspect-ratio: 1.66;
+  aspect-ratio: 746 / 449;
   object-fit: cover;
   border-radius: 3cqw;
   background: #ccdceb;
