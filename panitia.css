@@ -106,6 +106,13 @@ body:has(#crewDialog[open]) {overflow:hidden}
 #crewCard button{display:block;border:none;background:#fff var(--art) no-repeat;cursor:zoom-out;border-radius:inherit}
 #crewCard button:focus-visible{outline:3px solid white;outline-offset:4px}
 #crewCard img{display:block;width:min(88vw,56dvh,480px);height:auto;border-radius:inherit}
+/* Koreksi ejaan yang tercetak di kartu asli divisi Consumption. */
+#committee [data-divisi="CS"] :is(.layer,.crew-face)::before,
+#crewDialog[data-divisi="CS"] :is(.layer,.crew-face,.profile)::before,
+#crewDialog[data-divisi="CS"] + #crewCard button::before {
+  content:"";position:absolute;inset:66% 12% 27.5%;
+  background:white url(assets/panitia/consumption.svg) center / 100% 100% no-repeat;
+}
 #crewDialog .role {position:absolute;top:21.5%;left:17%;display:flex;align-items:center;gap:1.6cqw;border-radius:2cqw;padding:1.4cqw 2.6cqw;background:var(--action);color:white;font-size:6.4cqw;font-weight:800;line-height:1}
 #crewDialog .role svg {width:1.15em;height:1.15em}
 #crewDialog .crew-note {text-align:center;display:grid;gap:5px;justify-items:center;color:var(--text-2)}
