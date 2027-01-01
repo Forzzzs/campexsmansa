@@ -305,7 +305,7 @@
   function renderQuiz() {
     var el = $('#quiz'), total = QUIZ.length;
     if (qz.i === -1) {
-      el.innerHTML = '<div class="q-intro"><h3>Bidang apa yang cocok buatmu?</h3><button class="btn" data-act="qstart">Mulai Kuis</button></div>';
+      el.innerHTML = '<div class="q-intro"><h3 lang="en">Which major is right for you?</h3><button class="btn" data-act="qstart">Mulai Kuis</button></div>';
       return;
     }
     if (qz.i >= total) {
