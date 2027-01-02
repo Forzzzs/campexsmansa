@@ -283,7 +283,8 @@ const demo = location.protocol === 'file:' || Boolean(window.loadBundledScene);
 const samples = [];
 const pageSize = 20;
 const key = 'campex-dream-offline-1';
-let transient = false, lastCheck = 0;
+const refreshInterval = 5 * 60 * 1000;
+let transient = false, nextCheck = 0, refreshTimer;
 let rows = [],
   campus = '',
   limit = pageSize,
@@ -529,10 +530,20 @@ function saveLocal(next) {
   rows = next;
   render();
 }
+// Keep the same deadline across tab and menu changes. Writes still refresh immediately.
+function scheduleRefresh() {
+  clearTimeout(refreshTimer);
+  if (demo || nextCheck === null || section.hidden || document.hidden || dialog.open || busy || sending) return;
+  refreshTimer = setTimeout(() => {
+    if (!dialog.open && !busy && !sending) refresh();
+  }, Math.max(0, nextCheck - Date.now()));
+}
 async function refresh() {
-  if (section.hidden || document.hidden) return;
-  lastCheck = Date.now();
   const seq = ++loadVersion;
+  clearTimeout(refreshTimer);
+  nextCheck = 0;
+  if (section.hidden || document.hidden) return;
+  nextCheck = null;
   if (!loaded) {
     $('.nothing').hidden = true;
     $('#status').textContent = 'Memuat kartu…';
@@ -583,6 +594,11 @@ async function refresh() {
         '<p>Wall of Dream belum terhubung.</p><button class="white">Coba lagi</button>';
       $('.nothing button').onclick = refresh;
     }
+  } finally {
+    if (seq === loadVersion) {
+      nextCheck = Date.now() + refreshInterval;
+      scheduleRefresh();
+    }
   }
 }
 async function toggle(r) {
@@ -606,6 +622,7 @@ async function toggle(r) {
     say(e.message);
   } finally {
     busy = false;
+    scheduleRefresh();
   }
 }
 if (demo) {
@@ -692,6 +709,7 @@ dialog.onclose = () => {
   $('#error').textContent = '';
   chosen = 0;
   decal = 0;
+  scheduleRefresh();
 };
 $('#removePhoto').onclick = clearPhoto;
 $('#camera').onclick = async () => {
@@ -977,6 +995,7 @@ form.onsubmit = async (e) => {
     $('#error').textContent = e.message;
   } finally {
     sending = false;
+    scheduleRefresh();
     $('#send').disabled = false;
     $('#send').innerHTML = icon('send') + 'Tempel di Wall of Dream';
   }
@@ -991,22 +1010,15 @@ if (demo)
   window.addEventListener('storage', (e) => {
     if (e.key === key) refresh();
   });
-else {
-  // Refresh only while someone is actually viewing the wall.
-  const refreshVisible = () => {
-    if (section.hidden || document.hidden || dialog.open || busy || sending) return;
-    if (Date.now() - lastCheck < 15000) return;
-    refresh();
-  };
-  setInterval(refreshVisible, 120000);
-  document.addEventListener('visibilitychange', refreshVisible);
-}
+else document.addEventListener('visibilitychange', scheduleRefresh);
 new MutationObserver(() => {
   if (!section.hidden) {
     syncColumns();
-    refresh();
+    if (demo) refresh();
+    else scheduleRefresh();
   }
   else {
+    clearTimeout(refreshTimer);
     $$('dialog[open]').forEach(d => d.close());
     stop();
   }
@@ -1015,7 +1027,7 @@ $$('dialog').forEach(d => d.addEventListener('toggle', () => {
   document.documentElement.classList.toggle('dream-modal', !!$('dialog[open]'));
 }));
 window.addEventListener('pageshow', (e) => {
-  if (e.persisted) refresh();
+  if (e.persisted) demo ? refresh() : scheduleRefresh();
 });
 refresh();
 async function drawImage(url) {
