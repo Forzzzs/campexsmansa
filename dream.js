@@ -285,6 +285,7 @@ const pageSize = 20;
 const key = 'campex-dream-offline-1';
 const refreshInterval = 5 * 60 * 1000;
 let transient = false, nextCheck = 0, refreshTimer;
+let cursor = null;
 let rows = [],
   campus = '',
   limit = pageSize,
@@ -394,9 +395,7 @@ function card(r, i, large = false) {
     filter.append(...tag.childNodes);
     filter.onclick = (e) => {
       e.stopPropagation();
-      campus = r.school;
-      limit = pageSize;
-      render();
+      changeCampus(r.school);
       $('#summary').scrollIntoView({ block: 'center' });
     };
     tag.replaceWith(filter);
@@ -410,10 +409,10 @@ function card(r, i, large = false) {
 function render(append = false) {
   const visible = rows.filter((r) => !r.hidden);
   const matches = (r) => r.school.toLowerCase() === campus.toLowerCase();
-  if (campus && !visible.some(matches)) campus = '';
+  if (demo && campus && !visible.some(matches)) campus = '';
   $('#summary').hidden = !campus;
   $('#summary span').textContent = campus;
-  const list = campus ? visible.filter(matches) : visible;
+  const list = demo && campus ? visible.filter(matches) : visible;
   const cols = parseInt(getComputedStyle(wall).getPropertyValue('--cols')) || 3;
   // Saat memuat halaman berikutnya, pertahankan foto dan kartu yang sudah ada.
   const extend = append === true && wall.childElementCount === cols;
@@ -442,7 +441,7 @@ function render(append = false) {
       (r.school.length > 17 ? 6 : 0);
   });
   if (!extend) wall.replaceChildren(...boards);
-  $('#more').hidden = list.length <= limit;
+  $('#more').hidden = demo ? list.length <= limit : !cursor;
   const empty = $('.nothing');
   empty.hidden = list.length > 0 || !loaded;
   empty.innerHTML =
@@ -460,13 +459,15 @@ function render(append = false) {
     else detail.close();
   }
 }
-function resetView() {
-  campus = '';
+function changeCampus(school) {
+  if (!demo) return refresh({school, reset:true});
+  campus = school;
   limit = pageSize;
   render();
 }
-$('#summary').onclick = resetView;
+$('#summary').onclick = () => changeCampus('');
 $('#more').onclick = () => {
+  if (!demo) return refresh({append:true});
   limit += pageSize;
   render(true);
 };
@@ -499,12 +500,13 @@ function openDetail(r) {
   detail.showModal();
   detail.scrollTop = 0;
 }
-async function api(action, data) {
+async function api(action, data = {}) {
+  const query = action ? '' : new URLSearchParams(data).toString();
   const controller = new AbortController();
   const timer = action ? null : setTimeout(() => controller.abort(), 10000);
   try {
     const res = await fetch(
-      '/api/dreams',
+      '/api/dreams' + (query ? '?' + query : ''),
       action
         ? {
             method: 'POST',
@@ -538,43 +540,66 @@ function scheduleRefresh() {
     if (!dialog.open && !busy && !sending) refresh();
   }, Math.max(0, nextCheck - Date.now()));
 }
-async function refresh() {
+function updateCounters() {
+  const byId = new Map(rows.map(r => [r.id, r]));
+  $$('.card[data-dream]').forEach(box => {
+    const r = byId.get(box.dataset.dream);
+    if (!r) return;
+    const like = box.querySelector('.like');
+    like.classList.toggle('liked',r.liked);
+    like.setAttribute('aria-pressed',String(r.liked));
+    like.querySelector('span').textContent = r.likes;
+    box.querySelector('time').textContent = elapsed(r.created_at);
+  });
+}
+async function refresh({append=false, school=campus, reset=false} = {}) {
+  if (append && (!cursor || nextCheck === null)) return;
+  if (section.hidden || document.hidden) {
+    if (reset) {
+      ++loadVersion;
+      nextCheck = 0;
+    }
+    return;
+  }
   const seq = ++loadVersion;
   clearTimeout(refreshTimer);
-  nextCheck = 0;
-  if (section.hidden || document.hidden) return;
   nextCheck = null;
-  if (!loaded) {
-    $('.nothing').hidden = true;
-    $('#status').textContent = 'Memuat kartu…';
-  }
+  $('#more').disabled = true;
+  if (!loaded) $('.nothing').hidden = true;
+  if (!loaded || append || reset) $('#status').textContent = 'Memuat kartu…';
   try {
-    const next = demo
-      ? transient
-        ? rows
-        : JSON.parse(localStorage.getItem(key) || 'null') || samples
-      : (await api()).rows;
-    if (seq !== loadVersion) return;
-    if (loaded && next.length === rows.length && next.every((r,i) => r.id === rows[i].id)) {
-      // Dukungan baru tidak perlu memuat ulang gambar pada kartu.
-      const current = new Map(rows.map((r,i) => {
-        r.liked = next[i].liked;
-        r.likes = next[i].likes;
-        return [r.id,r];
-      }));
-      $$('.card[data-dream]').forEach(box => {
-        const r = current.get(box.dataset.dream);
-        if (!r) return;
-        const like = box.querySelector('.like');
-        like.classList.toggle('liked',r.liked);
-        like.setAttribute('aria-pressed',String(r.liked));
-        like.querySelector('span').textContent = r.likes;
-        if (!r.id.startsWith('example-')) box.querySelector('time').textContent = elapsed(r.created_at);
-      });
+    let next, after = append ? cursor : null;
+    const pages = reset || append ? 1 : limit / pageSize;
+    if (demo) {
+      next = transient ? rows : JSON.parse(localStorage.getItem(key) || 'null') || samples;
     } else {
+      next = append ? rows.slice() : [];
+      // A refresh only revisits pages already opened, using the same stable sort.
+      for (let i=0; i<pages; i++) {
+        const params = {};
+        if (school) params.school = school;
+        if (after) params.after = after;
+        const page = await api(null, params);
+        if (seq !== loadVersion) return;
+        next.push(...page.rows);
+        after = page.next || null;
+        if (!after || page.rows.length < pageSize) break;
+      }
+    }
+    if (seq !== loadVersion) return;
+    cursor = after;
+    if (!demo) limit = Math.max(1,Math.ceil(next.length / pageSize)) * pageSize;
+    const same = loaded && !reset && next.length === rows.length && next.every((r,i) => r.id === rows[i].id);
+    campus = school;
+    if (same) {
+      rows.forEach((r,i) => Object.assign(r,next[i]));
+      updateCounters();
+      $('#more').hidden = demo ? rows.length <= limit : !cursor;
+    } else {
+      const extend = append && next.length > rows.length;
       rows = next;
       loaded = true;
-      render();
+      render(extend);
     }
     $('#status').textContent = '';
   } catch {
@@ -596,6 +621,7 @@ async function refresh() {
     }
   } finally {
     if (seq === loadVersion) {
+      $('#more').disabled = false;
       nextCheck = Date.now() + refreshInterval;
       scheduleRefresh();
     }
@@ -603,6 +629,13 @@ async function refresh() {
 }
 async function toggle(r) {
   if (busy) return;
+  // A read started before this action must never undo a successful like.
+  if (!demo && nextCheck === null) {
+    ++loadVersion;
+    nextCheck = Date.now();
+    $('#more').disabled = false;
+    $('#status').textContent = '';
+  }
   busy = true;
   try {
     if (demo)
@@ -614,8 +647,15 @@ async function toggle(r) {
         ),
       );
     else {
-      await api('like', { id: r.id, want: !r.liked });
-      await refresh();
+      const want = !r.liked;
+      await api('like', { id: r.id, want });
+      // Avoid downloading all previously opened pages for one change.
+      const current = rows.find(item => item.id === r.id);
+      if (current && current.liked !== want) {
+        current.likes = Math.max(0, current.likes + (want ? 1 : -1));
+        current.liked = want;
+        updateCounters();
+      }
     }
   } catch (e) {
     if (detail.open) detail.close();
@@ -982,7 +1022,7 @@ form.onsubmit = async (e) => {
     campus = '';
     limit = pageSize;
     if (demo) render();
-    else await refresh();
+    else await refresh({reset:true});
     window.scrollTo({ top: 0, behavior: 'smooth' });
     say(
       demo

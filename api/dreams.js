@@ -10,7 +10,7 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
 // The publishable API key only identifies the project. Every operation also
 // requires the private server header, checked by the database's row policies.
 const origin='https://ilirblyjfanmesozettf.supabase.co';
-const rpc=origin+'/rest/v1/rpc/campex_wall_v1';
+const rpc=origin+'/rest/v1/rpc/';
 const publishableKey='sb_publishable_cwRN6LCIFJdsaput_XG9TQ_9vS4LkVx';
 const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
 // Share one short-lived key between concurrent requests on a warm instance.
@@ -36,7 +36,8 @@ async function serverKey(){
 }
 async function store(op,args={}){
   const key=await serverKey();
-  const response=await fetch(rpc,{
+  const read=op==='page'||op==='photoVisible';
+  const response=await fetch(rpc+(read?'campex_wall_read_v2':'campex_wall_v1'),{
     method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json','x-campex-key':key},
     body:JSON.stringify({op,args}),signal:AbortSignal.timeout(8000),redirect:'error'
   });
@@ -56,7 +57,10 @@ function limit(key,max,seconds){
   if(limits.size>1000)for(const [k,v] of limits)if(v.until<now)limits.delete(k);
   let group=limits.get(key);
   if(!group||group.until<now)limits.set(key,group={count:0,until:now+seconds*1000});
-  if(++group.count>max)fail(429,'Terlalu banyak percobaan. Coba lagi nanti.');
+  if(++group.count>max){
+    const wait=Math.max(1,Math.ceil((group.until-now)/1000));
+    throw Object.assign(new Error('Terlalu banyak permintaan. Coba lagi dalam '+wait+' detik.'),{status:429,wait});
+  }
 }
 function check(value,max,required=true){
   if(typeof value!=='string'||value.length>max||(required&&!value.trim())||value.includes('\0'))fail(400,'Periksa nama, kampus, dan isi mimpi.');
@@ -118,7 +122,21 @@ async function api(req,res){
   if(req.method==='GET'&&q.has('photo')){
     const id=q.get('photo');
     if(!validId(id))fail(404,'Foto tidak tersedia.');
-    const {photo}=await store('photo',{id,sid,large:q.get('size')==='full'});
+    const large=q.get('size')==='full';
+    // Photos cannot be edited in place. Recheck visibility before any cache reuse.
+    const etag='"'+id+(large?'-full':'-small')+'"';
+    if(!sid && req.headers['if-none-match']===etag){
+      const {visible}=await store('photoVisible',{id});
+      if(!visible)fail(404,'Foto tidak tersedia.');
+      res.setHeader('Cache-Control','private, no-cache, must-revalidate');
+      res.setHeader('ETag',etag);
+      return res.status(304).end();
+    }
+    const {photo}=await store('photo',{id,sid,large});
+    if(!sid){
+      res.setHeader('Cache-Control','private, no-cache, must-revalidate');
+      res.setHeader('ETag',etag);
+    }
     res.setHeader('Content-Type','image/webp');
     return res.end(Buffer.from(photo,'base64'));
   }
@@ -157,8 +175,24 @@ async function api(req,res){
   const user=hash(device).slice(0,32);
   if(req.method==='GET'){
     const admin=q.has('admin');
-    const {rows}=await store('list',{admin,sid,device:user});
-    return res.json({rows:rows.map(present)});
+    if(admin){
+      const {rows}=await store('list',{admin,sid,device:user});
+      return res.json({rows:rows.map(present)});
+    }
+    const school=q.get('school')||'';
+    const cursor=q.get('after');
+    const args={school,device:user};
+    if([...school].length>42)fail(400,'Kampus tidak valid.');
+    if(cursor){
+      const [time,key,...extra]=cursor.split('~');
+      if(extra.length||!validId(key)||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/.test(time)||!Number.isFinite(Date.parse(time)))
+        fail(400,'Halaman tidak valid.');
+      args.afterTime=time;
+      args.afterId=key;
+    }
+    const {rows,more}=await store('page',args);
+    const last=rows.at(-1);
+    return res.json({rows:rows.map(present),next:more&&last?last.created_at+'~'+last.id:null});
   }
   if(action==='post'){
     limit('posts'+user,6,60);
@@ -182,6 +216,7 @@ export default async function handler(req,res){
   try{return await api(req,res)}
   catch(error){
     const status=Number.isInteger(error.status)&&error.status>=400&&error.status<500?error.status:503;
+    if(status===429 && error.wait)res.setHeader('Retry-After',String(error.wait));
     if(status===503)console.error('Dream API',error.constructor?.name || error.name,error.code||'storage');
     return res.status(status).json({error:status===503?'Wall of Dream belum bisa diakses. Coba lagi sebentar.':error.message});
   }
