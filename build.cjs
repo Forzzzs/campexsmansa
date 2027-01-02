@@ -43,6 +43,14 @@ const graph = {'@context':'https://schema.org','@graph':[
     alternateName:['Campus Expo SMAN 1 Gresik','Campex SMAN 1 Gresik','Campus Expo 2027'],
     description:pages['/'].description, url:origin+'/',image:[image],
     startDate:source.match(/id="eventDate"[^>]*><time datetime="([^"]+)"/)[1],
+    endDate:source.match(/<time id="eventEnd" datetime="([^"]+)"/)[1],
+    performer:{'@type':'Organization',name:'Alumni SMA Negeri 1 Gresik Angkatan 2026'},
+    offers:{
+      '@type':'Offer',name:'Masuk gratis untuk siswa SMA Negeri 1 Gresik',
+      description:'Siswa SMA Negeri 1 Gresik bisa masuk gratis tanpa tiket.',
+      audience:{'@type':'EducationalAudience',educationalRole:'student',name:'Siswa SMA Negeri 1 Gresik'},
+      price:0,priceCurrency:'IDR',url:origin+'/'
+    },
     eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
     eventStatus:'https://schema.org/EventScheduled',
     location:{'@type':'Place',name:'SMA Negeri 1 Gresik',address:{'@type':'PostalAddress',
