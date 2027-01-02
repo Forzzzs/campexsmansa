@@ -283,7 +283,7 @@ const demo = location.protocol === 'file:' || Boolean(window.loadBundledScene);
 const samples = [];
 const pageSize = 20;
 const key = 'campex-dream-offline-1';
-const refreshInterval = 5 * 60 * 1000;
+const refreshInterval = 15 * 60 * 1000;
 let transient = false, nextCheck = 0, refreshTimer;
 let cursor = null;
 let rows = [],
