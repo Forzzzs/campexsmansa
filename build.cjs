@@ -43,7 +43,7 @@ const graph = {'@context':'https://schema.org','@graph':[
     alternateName:['Campus Expo SMAN 1 Gresik','Campex SMAN 1 Gresik','Campus Expo 2027'],
     description:pages['/'].description, url:origin+'/',image:[image],
     startDate:source.match(/id="eventDate"[^>]*><time datetime="([^"]+)"/)[1],
-    endDate:source.match(/<time id="eventEnd" datetime="([^"]+)"/)[1],
+    endDate:'2027-01-11T16:00:00+07:00',
     performer:{'@type':'Organization',name:'Alumni SMA Negeri 1 Gresik Angkatan 2026'},
     offers:{
       '@type':'Offer',name:'Masuk gratis untuk siswa SMA Negeri 1 Gresik',
