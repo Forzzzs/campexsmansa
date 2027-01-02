@@ -17,11 +17,17 @@ Server membuat database SQLite khusus Dream di `../dream-private`. Instalasi bar
 
 ## Produksi
 
-Produksi di campexsmansa.id memakai Vercel Functions (`api/dreams.js`) dan Vercel Blob privat `campexsmansa-dream` di Singapura. Database pratinjau hanya digunakan oleh `server/start.cjs`. Dengan demikian, perubahan di pratinjau tidak memengaruhi data produksi. Pertahankan koneksi penyimpanan dan variabel produksi `BLOB_READ_WRITE_TOKEN` serta `DREAM_ADMIN_AUTH` ketika melakukan deployment berikutnya. Sandi admin produksi disimpan terpisah dari kode.
+Wall of Dream dan kontrol denah memakai Vercel Functions (`api/dreams.js`) serta skema terpisah `campex_wall` pada Supabase. Pratinjau lokal tetap memakai database tersendiri di `server/start.cjs`. Sandi admin produksi dan kunci server tidak disimpan di repo.
+
+Untuk pemasangan baru, jalankan migrasi `campex_wall.sql` lalu `campex_oidc.sql` di `server/migrations`. Pasang `server/functions/campex-identity.ts` sebagai fungsi Supabase `campex-identity` dengan verifikasi token Vercel di fungsi itu sendiri. Periksa ID dan nama tim serta proyek, URL Supabase, dan kunci publishable. Pertahankan `DREAM_ADMIN_AUTH` di Vercel. Hanya deployment production yang bisa menukar identitas Vercel dengan kunci berumur 10 menit.
+
+Produksi mengutamakan kunci server `CAMPEX_WALL_SECRET` untuk mengurangi permintaan ke fungsi identitas. Saat variabel ini kosong, server memakai pertukaran token Vercel. Untuk membuat kunci server, gunakan 32 byte acak yang ditulis sebagai 64 karakter heksadesimal. Daftarkan hanya SHA-256 dari teks kunci tersebut sebagai bytea di `campex_wall.keys.digest` dan cabut kunci lama setelah rotasi terverifikasi.
+
+Arsip di Blob privat `campexsmansa-dream` tetap terpisah. Jangan menghapusnya sebelum semua kiriman, foto, visibilitas, dan dukungan lama selesai dipulihkan dan diverifikasi.
 
 ## Akses denah
 
-Buka `/denah/admin` dengan sandi admin Wall of Dream. Pilih **Buka denah** atau **Tutup denah**. Pengaturan tersimpan di Blob privat secara terpisah dari kartu Dream dan berlaku tanpa deploy ulang. Saat belum diatur, denah tertutup. Tautan denah dan detail stand menampilkan **Coming Soon**. Tab dengan denah aktif memeriksa status setiap menit dan saat kembali terlihat. Muat ulang halaman Coming Soon setelah denah dibuka.
+Buka `/denah/admin` dengan sandi admin Wall of Dream. Pilih **Buka denah** atau **Tutup denah**. Pengaturan tersimpan di Supabase secara terpisah dari kartu Dream dan berlaku tanpa deploy ulang. Saat belum diatur, denah tertutup. Tautan denah dan detail stand menampilkan **Coming Soon**. Tab dengan denah aktif memeriksa status setiap menit dan saat kembali terlihat. Muat ulang halaman Coming Soon setelah denah dibuka.
 
 ## Versi offline
 

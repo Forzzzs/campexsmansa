@@ -1,1 +1,1 @@
-{"name":"campexsmansa","private":true,"type":"module","dependencies":{"@vercel/blob":"3.0.1","sharp":"0.35.5"}}
+{"name":"campexsmansa","private":true,"type":"module","dependencies":{"@vercel/blob":"3.0.1","@vercel/oidc":"6.0.10","sharp":"0.35.5"}}

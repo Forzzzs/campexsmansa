@@ -283,7 +283,7 @@ const demo = location.protocol === 'file:' || Boolean(window.loadBundledScene);
 const samples = [];
 const pageSize = 20;
 const key = 'campex-dream-offline-1';
-let transient = false;
+let transient = false, lastCheck = 0;
 let rows = [],
   campus = '',
   limit = pageSize,
@@ -531,6 +531,7 @@ function saveLocal(next) {
 }
 async function refresh() {
   if (section.hidden || document.hidden) return;
+  lastCheck = Date.now();
   const seq = ++loadVersion;
   if (!loaded) {
     $('.nothing').hidden = true;
@@ -991,8 +992,14 @@ if (demo)
     if (e.key === key) refresh();
   });
 else {
-  setInterval(refresh, 45000);
-  document.addEventListener('visibilitychange', refresh);
+  // Refresh only while someone is actually viewing the wall.
+  const refreshVisible = () => {
+    if (section.hidden || document.hidden || dialog.open || busy || sending) return;
+    if (Date.now() - lastCheck < 15000) return;
+    refresh();
+  };
+  setInterval(refreshVisible, 120000);
+  document.addEventListener('visibilitychange', refreshVisible);
 }
 new MutationObserver(() => {
   if (!section.hidden) {

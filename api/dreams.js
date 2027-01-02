@@ -1,16 +1,54 @@
-import {get, head, put, del, BlobPreconditionFailedError, BlobServiceRateLimited} from '@vercel/blob';
+import {getVercelOidcToken} from '@vercel/oidc';
 import {randomBytes,randomUUID,createHash,scrypt,timingSafeEqual} from 'node:crypto';
 import {promisify} from 'node:util';
-import {setTimeout as wait} from 'node:timers/promises';
 import {readFile} from 'node:fs/promises';
 import sharp from 'sharp';
 
 const derive=promisify(scrypt);
 const token=()=>randomBytes(32).toString('base64url');
 const hash=s=>createHash('sha256').update(s).digest('hex');
-const options={access:'private',addRandomSuffix:false};
-const mapSetting='settings/denah-v1.json';
-const meta='dream/wall-v1.json';
+// The publishable API key only identifies the project. Every operation also
+// requires the private server header, checked by the database's row policies.
+const origin='https://ilirblyjfanmesozettf.supabase.co';
+const rpc=origin+'/rest/v1/rpc/campex_wall_v1';
+const publishableKey='sb_publishable_cwRN6LCIFJdsaput_XG9TQ_9vS4LkVx';
+const validId=id=>typeof id==='string'&&/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(id);
+// Share one short-lived key between concurrent requests on a warm instance.
+let activeKey, refreshAfter=0, exchanging;
+async function exchange(){
+  const token=await getVercelOidcToken();
+  const response=await fetch(origin+'/functions/v1/campex-identity',{
+    method:'POST',headers:{Authorization:'Bearer '+token},redirect:'error',
+    signal:AbortSignal.timeout(6000),cache:'no-store'
+  });
+  if(!response.ok)throw Object.assign(Error('Identity unavailable'),{code:'identity-'+response.status});
+  const {key}=await response.json();
+  if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid identity response');
+  activeKey=key;
+  refreshAfter=Date.now()+8*60*1000;
+  return key;
+}
+async function serverKey(){
+  if(process.env.CAMPEX_WALL_SECRET?.trim())return process.env.CAMPEX_WALL_SECRET.trim();
+  if(activeKey&&Date.now()<refreshAfter)return activeKey;
+  exchanging??=exchange().finally(()=>{exchanging=null});
+  return exchanging;
+}
+async function store(op,args={}){
+  const key=await serverKey();
+  const response=await fetch(rpc,{
+    method:'POST',headers:{apikey:publishableKey,'Content-Type':'application/json','x-campex-key':key},
+    body:JSON.stringify({op,args}),signal:AbortSignal.timeout(8000),redirect:'error'
+  });
+  if(!response.ok){
+    const err=await response.json().catch(()=>({}));
+    throw Object.assign(Error('Storage unavailable'),{code:err.code||response.status});
+  }
+  const result=await response.json();
+  if(result.status===401)fail(401,'Masuk sebagai admin untuk melanjutkan.');
+  if(result.status===404)fail(404,'Kartu tidak tersedia.');
+  return result;
+}
 const limits=new Map();
 function fail(status,message){throw Object.assign(new Error(message),{status})}
 function limit(key,max,seconds){
@@ -44,76 +82,17 @@ async function encode(data){
     return await Promise.all([resize(360,24576),resize(960,122880)]);
   }catch{fail(400,'Foto tidak bisa diproses. Pilih foto lain.')}
 }
-async function readBlob(key){
-  return get(key,{access:'private',useCache:false});
-}
-async function loadWall(forWrite=false){
-  // Compressed responses can carry a weak ETag, which cannot be used for If-Match.
-  const blob=forWrite
-    ? await get(meta,{access:'private',useCache:false,headers:{'accept-encoding':'identity'}})
-    : await readBlob(meta);
-  if(!blob)return {rows:[],etag:null};
-  const rows=await new Response(blob.stream).json();
-  if(!Array.isArray(rows)||!blob.blob.etag)throw Error('invalid wall');
-  let etag=blob.blob.etag;
-  if(forWrite && etag.startsWith('W/')){
-    const current=await head(meta);
-    // A concurrent edit between GET and HEAD requires a fresh read.
-    if(current.etag!==etag.slice(2))throw new BlobPreconditionFailedError();
-    etag=current.etag;
-  }
-  return {rows,etag};
-}
-async function update(mutate){
-  // Read-modify-write with a version check so simultaneous submissions cannot replace each other.
-  for(let i=0;i<6;i++){
-    let creating=false;
-    try {
-      const {rows,etag}=await loadWall(true);
-      creating=!etag;
-      if(mutate(rows)===false)return;
-      await put(meta,JSON.stringify(rows),{...options,contentType:'application/json',...(etag?{ifMatch:etag}:{allowOverwrite:false})});
-      return;
-    }catch(error){
-      if(!(error instanceof BlobPreconditionFailedError || (creating && /already exists/i.test(error.message)) || error instanceof BlobServiceRateLimited)) throw error;
-      if(i===5)throw error;
-      await wait(Math.min(1300,100*2**i)+Math.random()*350);
-    }
-  }
-}
-const imageKey=(id,large)=>'dream/photos/'+id+(large?'-full.webp':'-small.webp');
-function present(row,user){
-  const {voters,photo,...publicFields}=row;
+function present(row){
   const url='/api/dreams?photo='+row.id;
-  return {...publicFields,liked:voters.includes(user),likes:voters.length,photo:photo?url:'',full:photo?url+'&size=full':''};
+  return {...row,photo:row.photo?url:'',full:row.photo?url+'&size=full':''};
 }
 async function submit(data,res){
   const author=check(data.author,32),school=check(data.school,42,false),message=check(data.message,250);
   if(![data.color,data.sticker].every(x=>Number.isInteger(x)&&x>=0&&x<6))fail(400,'Pilih warna dan stiker yang tersedia.');
   const pic=await encode(data.photo);
   const id=randomUUID();
-  const row={id,author,school,message,color:data.color,sticker:data.sticker,created_at:new Date().toISOString(),hidden:false,photo:Boolean(pic),voters:[]};
-  const stored=[];
-  try{
-    if(pic){
-      for(const large of [false,true]){
-        const key=imageKey(id,large);
-        await put(key,pic[+large],{...options,contentType:'image/webp'});
-        stored.push(key);
-      }
-    }
-    await update(rows=>{
-      if(rows.some(r=>r.id===id))return false;
-      rows.unshift(row);
-    });
-  }catch(e){
-    if(stored.length){
-      const wall=await loadWall();
-      if(!wall.rows.some(r=>r.id===id))await del(stored);
-      else return res.status(201).json({id});
-    }
-    throw e;
-  }
+  await store('post',{id,author,school,message,color:data.color,sticker:data.sticker,
+    small:pic?.[0].toString('base64'),full:pic?.[1].toString('base64')});
   return res.status(201).json({id});
 }
 async function api(req,res){
@@ -126,20 +105,10 @@ async function api(req,res){
     res.setHeader('Set-Cookie',headers);
   }
   const valid=v=>typeof v==='string'&&/^[-_a-zA-Z0-9]{43}$/.test(v);
-  const session=valid(cookies.dreamAdmin)?'dream/sessions/'+hash(cookies.dreamAdmin)+'.json':null;
-  async function authorized(){
-    if(!session)return false;
-    const record=await readBlob(session);
-    return !!record&&(await new Response(record.stream).json()).until>Date.now();
-  }
-  async function requireAdmin(){
-    if(!await authorized())fail(401,'Masuk sebagai admin untuk melanjutkan.');
-  }
+  const sid=valid(cookies.dreamAdmin)?hash(cookies.dreamAdmin):null;
   const address=hash(req.headers['x-real-ip']||req.socket?.remoteAddress||'');
   if(req.method==='GET'&&q.has('denah')){
-    if(q.has('admin'))await requireAdmin();
-    const setting=await readBlob(mapSetting);
-    const open=!!setting && (await new Response(setting.stream).json()).open===true;
+    const {open}=await store('denah',{sid,admin:q.has('admin')});
     if(q.get('denah')!=='script')return res.json({open});
     if(!open)return res.status(403).json({open:false});
     const script=await readFile(new URL('../stand3d.js',import.meta.url));
@@ -148,13 +117,10 @@ async function api(req,res){
   }
   if(req.method==='GET'&&q.has('photo')){
     const id=q.get('photo');
-    if(!/^[0-9a-f-]{36}$/.test(id))fail(404,'Foto tidak tersedia.');
-    const row=(await loadWall()).rows.find(r=>r.id===id);
-    if(!row?.photo || (row.hidden && !await authorized()))fail(404,'Foto tidak tersedia.');
-    const pic=await readBlob(imageKey(id,q.get('size')==='full'));
-    if(!pic)fail(404,'Foto tidak tersedia.');
+    if(!validId(id))fail(404,'Foto tidak tersedia.');
+    const {photo}=await store('photo',{id,sid,large:q.get('size')==='full'});
     res.setHeader('Content-Type','image/webp');
-    return res.end(Buffer.from(await new Response(pic.stream).arrayBuffer()));
+    return res.end(Buffer.from(photo,'base64'));
   }
   if(req.method==='POST'){
     if(!/^application\/json(;|$)/i.test(req.headers['content-type']||'')||req.headers['sec-fetch-site']==='cross-site')fail(403,'Permintaan tidak diizinkan.');
@@ -164,9 +130,8 @@ async function api(req,res){
   if(!b||typeof b!=='object'||Array.isArray(b))fail(400,'Kiriman tidak valid.');
   const {action,id}=b;
   if(action==='setDenah'){
-    await requireAdmin();
     if(typeof b.open!=='boolean')fail(400,'Status denah tidak valid.');
-    await put(mapSetting,JSON.stringify({open:b.open}),{...options,contentType:'application/json',allowOverwrite:true});
+    await store('setDenah',{sid,open:b.open});
     return res.json({open:b.open});
   }
   if(action==='login'){
@@ -175,12 +140,12 @@ async function api(req,res){
     const pw=typeof b.password==='string'&&b.password.length<=128?b.password:'';
     if(!timingSafeEqual(await derive(pw,salt,64),Buffer.from(verifier,'hex')))fail(401,'Sandi admin salah.');
     const key=token();
-    await put('dream/sessions/'+hash(key)+'.json',JSON.stringify({until:Date.now()+28800000}),{...options,contentType:'application/json',ttlDays:1});
+    await store('login',{newSid:hash(key)});
     cookie('dreamAdmin',key,28800);
     return res.json({ok:true});
   }
   if(action==='logout'){
-    if(session)await del(session);
+    if(sid)await store('logout',{sid});
     cookie('dreamAdmin','',0);
     return res.json({ok:true});
   }
@@ -192,37 +157,21 @@ async function api(req,res){
   const user=hash(device).slice(0,32);
   if(req.method==='GET'){
     const admin=q.has('admin');
-    if(admin)await requireAdmin();
-    const {rows}=await loadWall();
-    return res.json({rows:rows.filter(r=>admin||!r.hidden).map(row=>present(row,user))});
+    const {rows}=await store('list',{admin,sid,device:user});
+    return res.json({rows:rows.map(present)});
   }
   if(action==='post'){
     limit('posts'+user,6,60);
     limit('all'+address,90,60);
     return submit(b,res);
   }
+  if(!validId(id))fail(400,'Kartu tidak valid.');
   if(action==='like'){
     limit('like'+user,65,60);
     if(typeof b.want!=='boolean')fail(400,'Dukungan tidak valid.');
-    await update(rows=>{
-      const r=rows.find(r=>r.id===id&&!r.hidden);
-      if(!r)fail(404,'Kartu tidak tersedia.');
-      if(r.voters.includes(user)===b.want)return false;
-      if(b.want)r.voters.push(user);
-      else r.voters=r.voters.filter(v=>v!==user);
-    });
+    await store('like',{id,want:b.want,device:user});
   }else if(['hide','show','delete'].includes(action)){
-    await requireAdmin();
-    let removePhoto=false;
-    await update(rows=>{
-      const i=rows.findIndex(r=>r.id===id);
-      if(i===-1)fail(404,'Kartu sudah dihapus.');
-      if(action==='delete'){
-        removePhoto=rows[i].photo;
-        rows.splice(i,1);
-      }else rows[i].hidden=action==='hide';
-    });
-    if(removePhoto)await del([imageKey(id,false),imageKey(id,true)]);
+    await store(action,{id,sid});
   }else fail(400,'Tindakan tidak tersedia.');
   return res.json({ok:true});
 }
